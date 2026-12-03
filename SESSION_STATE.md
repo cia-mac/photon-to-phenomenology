@@ -7,6 +7,78 @@ to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`
 
 ---
 
+## 2026-12-03 EXIT - PostHog don't-count-me switch live (photon) (CLOSED)
+Snapshot before this block: none (append only)
+
+### Done
+- [observed] Deployed photon-to-phenomenology-hozpyq2cs; the live page carries the ph-notrack switch.
+- [observed] Pushed to GitHub (remote equals local after this block's commit).
+
+### Previous pending
+- done: IN FLIGHT 2026-12-03 notrack switch (deploy and push above).
+- carried: every pending item of earlier blocks below stands.
+
+### Pending / open
+- Cia opens each site once with ?notrack=1 on each browser he uses (links in chat). The flag is per site and per browser; Safari may clear it after about 7 days without a visit.
+
+### Operational notes
+- The a.ciamac.com counter is separate and still counts his visits.
+
+### Durable thought
+none, reason: no new lesson.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-03T13:10:10-08:00. Do not edit by hand; re-run it.
+
+- repo: `~/Developer/photon-to-phenomenology`
+- branch: `main`
+- HEAD: `2d85d9b PostHog: don't-count-me switch (?notrack=1 sets it, ?notrack=0 clears it)` (committed 2026-12-03)
+- tree: **2 uncommitted change(s)**
+- upstream: origin/main (ahead 1, behind 0)
+- merged into HEAD: none
+- NOT merged into HEAD: none
+
+### Why we stopped
+Task complete.
+
+---
+
+## 2026-12-03 IN FLIGHT - PostHog don't-count-me switch (photon)
+Snapshot before this block: none (append only)
+
+### Done
+- [observed] Cia 2026-12-03: "Yes, add it" (a switch so his own visits stop counting). Every PostHog block in this lane: ?notrack=1 stores localStorage 'ph-notrack'=1 for this site, before_send then drops every event; ?notrack=0 removes it. Commit 2d85d9b. Node harness (fake browser) on every patched file: counted, blocked after ?notrack=1 and on the next visit, counted again after ?notrack=0.
+
+### Previous pending
+- carried: every pending item of the block below stands.
+
+### Pending / open
+- Deploy (gate asks), verify the switch on the live site, push.
+
+### Operational notes
+- The flag is per site (per origin) and per browser; Safari may clear it after about 7 days without a visit.
+
+### Durable thought
+none, reason: checkpoint only.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-03T13:03:01-08:00. Do not edit by hand; re-run it.
+
+- repo: `~/Developer/photon-to-phenomenology`
+- branch: `main`
+- HEAD: `2d85d9b PostHog: don't-count-me switch (?notrack=1 sets it, ?notrack=0 clears it)` (committed 2026-12-03)
+- tree: **1 uncommitted change(s)**
+- upstream: origin/main (ahead 1, behind 0)
+- merged into HEAD: none
+- NOT merged into HEAD: none
+
+### Why we stopped
+Not stopped: checkpoint before a deploy (D-0226).
+
+---
+
 ## 2026-12-03 EXIT - Recovered after the Mac loss; cookieless PostHog live (photon) (CLOSED)
 Snapshot before this block: none (append only)
 
