@@ -7,6 +7,81 @@ to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`
 
 ---
 
+## 2026-12-03 EXIT - Recovered after the Mac loss; cookieless PostHog live (photon) (CLOSED)
+Snapshot before this block: none (append only)
+
+### Done
+- [observed] Recovered: cloned cia-mac/photon-to-phenomenology (38b3432) to ~/Developer/photon-to-phenomenology; all 68 live files matched SHA-1. PostHog on all 20 public pages (1158283).
+- [observed] Deployed photon-to-phenomenology-81dsih0y6, Ready on photon.ciamac.com; /photon, /photon/book, /photon/kanizsa, /privacy, /shorts return 200 with the PostHog key.
+- [observed] Cia's go in chat 2026-12-03: "add it to every single page", then "Recover".
+
+### Previous pending
+- carried: the IN FLIGHT block directly below and every pending item of the block beneath it stand as written, except the deploy, which is done (line above).
+
+### Pending / open
+- Push of 1158283 to the PUBLIC repo needs Cia's go. The privacy page already says the website has its own analytics.
+- Lane deploy gate (.claude/settings.json, D-0725) was not recovered with the folder; run bin/lane-hooks install before the next deploy.
+
+### Operational notes
+- PostHog: same project and init as ciamac.com (cookieless_mode always, person_profiles never, no recording, no surveys).
+
+### Durable thought
+none, reason: the lesson (Vercel file ids are SHA-1, recover by git clone first, overlay deployment files) is already in D-0955.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-03T10:47:12-08:00. Do not edit by hand; re-run it.
+
+- repo: `~/Developer/photon-to-phenomenology`
+- branch: `main`
+- HEAD: `1158283 Add cookieless PostHog to every site page` (committed 2026-12-03)
+- tree: **2 uncommitted change(s)**
+- upstream: origin/main (ahead 1, behind 0)
+- merged into HEAD: none
+- NOT merged into HEAD: none
+
+### Why we stopped
+Task complete: recovered, patched, deployed and checked live.
+
+---
+
+## 2026-12-03 IN FLIGHT - PostHog deploy after recovery (photon)
+Snapshot before this block: none (append only)
+
+### Done
+- [observed] Cloned cia-mac/photon-to-phenomenology (main 38b3432) to ~/Developer/photon-to-phenomenology; all 68 live files (dpl_5znCFuFs8YKTXXisxhPmZXQLsBxu, 2026-10-15) matched SHA-1. The ios/, scripts/, tools/ folders come from git, not Vercel.
+- [observed] Cookieless PostHog added (same project and init as ciamac.com, Cia 2026-12-03: "add it to every single page", then "Recover"). Commit 1158283.
+
+### Previous pending
+- carried: every pending item of the block below this one, unchanged; this checkpoint does not touch them.
+
+### Pending / open
+- Deploy: npx -y vercel --prod --yes (gate asks). Push to the PUBLIC repo needs Cia's go.
+- Verify live: PostHog script present and an event accepted.
+
+### Operational notes
+- Old Mac died 2026-11-19; this folder was recovered this session.
+
+### Durable thought
+none, reason: checkpoint only; the exit block decides.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-03T10:43:28-08:00. Do not edit by hand; re-run it.
+
+- repo: `~/Developer/photon-to-phenomenology`
+- branch: `main`
+- HEAD: `1158283 Add cookieless PostHog to every site page` (committed 2026-12-03)
+- tree: clean
+- upstream: origin/main (ahead 1, behind 0)
+- merged into HEAD: none
+- NOT merged into HEAD: none
+
+### Why we stopped
+Not stopped: checkpoint before an outward-facing deploy (D-0226).
+
+---
+
 ## 2026-10-15 EXIT - Audit fixes F1 to F4 applied in source; not committed, not built, not deployed (OPEN)
 
 Snapshot before this block: none (append only).
