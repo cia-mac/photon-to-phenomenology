@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(gh release create *)",
+      "Bash(gh release upload *)",
+      "Bash(vercel --prod *)",
+      "Bash(npx vercel --prod *)",
+      "Bash(vercel deploy *)",
+      "Bash(npx vercel deploy *)",
+      "Bash(vercel alias *)",
+      "Bash(npx vercel alias *)",
+      "Bash(vercel promote *)",
+      "Bash(vercel rollback *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/Developer/bin/lane-hooks deploy-gate"
+          }
+        ]
+      }
+    ]
+  }
+}
