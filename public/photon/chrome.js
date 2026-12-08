@@ -1,4 +1,4 @@
-/* Photon to Phenomenology - shared chrome: glass nav + guided intro engine.
+/* Phenomena by Ciamac - shared chrome: glass nav + guided intro engine.
    One copy for all instruments. Pages call PhotonChrome.init({here, walk, onEnd}). */
 (function(){
   "use strict";
@@ -38,7 +38,7 @@
     '<div class="nav next"><a class="arrow" id="navnext">&#8250;</a><span class="alabel" id="navnextlbl"></span></div>'+
     '<div id="overlay" role="dialog" aria-modal="true" aria-label="All phenomena">'+
       '<button class="oclose" id="oclose">close &#10005;</button>'+
-      '<div class="ohead">Photon to Phenomenology</div>'+
+      '<div class="ohead">Phenomena by Ciamac</div>'+
       '<div class="cols">'+
         '<div class="col"><div class="gh">Gallery</div><div id="colGallery"></div></div>'+
         '<div class="col"><div class="gh">The Book</div><div id="colBook"></div></div>'+
