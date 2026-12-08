@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Simultaneous contrast · Photon to Phenomenology</title>
+<link rel="stylesheet" href="chrome_app.css">
+<style>
+  :root{ --ink:#0c0b09; --cream:#e8e0d0; --dim:rgba(232,224,208,0.40); --faint:rgba(232,224,208,0.15); }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--ink);overflow:hidden}
+  body{
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--cream);
+    -webkit-font-smoothing:antialiased;touch-action:none;cursor:ns-resize;
+  }
+  canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none}
+  .chrome{position:fixed;pointer-events:none;user-select:none}
+  #chapter{top:var(--shell-top);left:var(--shell-side);font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--dim)}
+  #title{top:calc(var(--shell-top) + 18px);left:var(--shell-side);font-size:15px;letter-spacing:0.04em;color:var(--cream);font-weight:400}
+  #hint{top:var(--shell-top);right:var(--shell-side);text-align:right;display:none;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:0.06em;color:var(--dim);line-height:1.6}
+  #readout{
+    top:calc(var(--shell-top) - 2px);right:var(--shell-side);text-align:right;
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:11px;color:var(--dim);line-height:1.7;
+  }
+  #readout .lab{font-size:9.5px;text-transform:uppercase;letter-spacing:0.12em;color:var(--faint);margin-right:.6em}
+  #readout .note{font-size:9.5px;letter-spacing:0.08em;text-transform:uppercase;color:var(--dim)}
+  #readout .cr{color:var(--cream)}
+  #verdict{margin-top:6px;font-size:11px;letter-spacing:0.04em;color:var(--cream)}
+  #thesis{
+    bottom:calc(var(--shell-bottom) + 62px);right:var(--shell-side);text-align:right;max-width:min(48ch,72vw);
+    font-size:14px;line-height:1.55;color:var(--cream);opacity:0;transition:opacity 1.6s ease;
+    background:rgba(12,11,9,0.86);padding:14px 18px;border-radius:14px;
+  }
+  #thesis .lead{color:var(--dim);font-size:12.5px;display:block;margin-bottom:.5em}
+  @media (min-width:681px){ #hint{display:block} }
+  @media (max-width:680px){
+    #readout{top:calc(var(--shell-top) + 46px);left:var(--shell-side);right:auto;text-align:left}
+    #thesis{left:var(--shell-side);text-align:left;max-width:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="chrome" id="chapter">Gallery · Simultaneous contrast</div>
+<div class="chrome" id="title">One gray, two surrounds</div>
+<div class="chrome" id="hint">drag the gray patch across the field<br>drag the field up or down to flatten it</div>
+<div class="chrome" id="readout">
+  <div><span class="lab">fixed</span><span id="rA">·</span></div>
+  <div><span class="lab">dragged</span><span id="rB">·</span></div>
+  <div class="note">gray on surround, 0 to 255</div>
+  <div id="verdict">the dragged patch looks lighter</div>
+</div>
+<div class="chrome" id="thesis">
+  <span class="lead">Both patches are the same gray, 128 out of 255, at every moment. Join them or flatten the field and they match.</span>
+  Your visual system judges a surface against what surrounds it. Researchers still debate how much of this is early neural contrast and how much is an inference about lighting. The patch never changed. Vision is not recording, it is construction.
+</div>
+
+<script src="chrome_app.js"></script>
+<script>
+(() => {
+  "use strict";
+  const cv=document.getElementById('c'); const ctx=cv.getContext('2d');
+  const rA=document.getElementById('rA'), rB=document.getElementById('rB'), verdict=document.getElementById('verdict');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const PATCH=128;                       // the one gray value used for both patches and the bar
+  const FLAT=76;                         // the uniform surround when the field is flattened
+  const GLO=18, GHI=238;                 // gradient ends, dark (left) to light (right)
+  const INK='#0c0b09';
+  const PGRAY='rgb('+PATCH+','+PATCH+','+PATCH+')';
+
+  let W=0,H=0,DPR=1,K=1,fTop=0,fBot=0,fH=0,S=80,BT=24;   // all in device pixels
+  const REF={x:0.78,y:0.27};                          // fixed patch, as fractions of the field
+  const pos={x:0.22,y:0.58,tx:0.22,ty:0.58};            // dragged patch fractions (cur and target)
+  const con={cur:1,tgt:1};                              // surround contrast 0 (flat) to 1 (full gradient)
+  const join={cur:0,tgt:0};                             // bridge bar 0..1
+  const toggle={x:0,y:0,w:0,h:0};
+
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    const Bx=PhotonApp.fit(cv,{reserveGuide:true});
+    const cw=Bx.w, ch=Bx.h;
+    K=Math.max(1,Math.min(innerWidth,innerHeight)/402);   // a larger screen gets the same figure, enlarged
+    W=Math.round(cw*DPR); H=Math.round(ch*DPR);
+    cv.width=W; cv.height=H;
+    ctx.setTransform(1,0,0,1,0,0);
+    fTop=0; fBot=H; fH=fBot-fTop;      // the app box already clears the text
+    S=2*Math.round(Math.max(52*K, Math.min(cw*0.2, ch*0.16, 150*K))*DPR/2);
+    BT=2*Math.round(S*0.15);
+    toggle.w=Math.round(Math.min(168*K,cw*0.4)*DPR); toggle.h=Math.round(30*K*DPR);
+    toggle.x=Math.round(14*K*DPR); toggle.y=fTop+Math.round(14*K*DPR);
+  }
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const ease=reduce?1:0.2;
+
+  // surround value at device column x: exact integer sRGB, no dithering
+  function surroundAt(x){
+    const g=GLO+(GHI-GLO)*(x/(W-1));
+    return Math.round(lerp(FLAT,g,con.cur));
+  }
+  function center(f){ return {x:Math.round(f.x*W), y:fTop+Math.round(f.y*fH)}; }
+  function clampFrac(f){
+    f.x=clamp(f.x,(S/2)/W,1-(S/2)/W);
+    f.y=clamp(f.y,(S/2+BT)/fH,1-(S/2+BT)/fH);
+  }
+
+  function snapRect(cx,cy,w,h){          // integer device-pixel rect from centre, even size
+    return [Math.round(cx-w/2),Math.round(cy-h/2),w,h];
+  }
+
+  let lastRead='';
+  let wasJoined=false, wasFlat=false;      // reveal states, for the shell haptic
+  function draw(){
+    pos.x=lerp(pos.x,pos.tx,ease); pos.y=lerp(pos.y,pos.ty,ease);
+    con.cur=lerp(con.cur,con.tgt,ease); if(Math.abs(con.cur-con.tgt)<0.002) con.cur=con.tgt;
+    join.cur=lerp(join.cur,join.tgt,ease); if(Math.abs(join.cur-join.tgt)<0.002) join.cur=join.tgt;
+
+    ctx.fillStyle=INK; ctx.fillRect(0,0,W,H);
+
+    // the surround: one exact gray per device column
+    let prev=-1;
+    for(let x=0;x<W;x++){
+      const v=surroundAt(x);
+      if(v!==prev){ ctx.fillStyle='rgb('+v+','+v+','+v+')'; prev=v; }
+      ctx.fillRect(x,fTop,1,fH);
+    }
+
+    const A=center(REF), B=center(pos);
+    // bridge bar: same gray, runs from the fixed patch down, then across to the dragged patch
+    if(join.cur>0.001){
+      ctx.fillStyle=PGRAY;
+      const vLen=Math.abs(B.y-A.y), hLen=Math.abs(B.x-A.x), total=vLen+hLen;
+      let rem=Math.round(total*join.cur);
+      const vd=Math.min(rem,vLen); rem-=vd;
+      const dirV=B.y>=A.y?1:-1;
+      const cap=(vd>=vLen)?BT/2:0;
+      const vy=dirV>0?A.y:A.y-vd-cap;
+      ctx.fillRect(A.x-BT/2, vy, BT, vd+cap);
+      if(rem>0){
+        const dirH=B.x>=A.x?1:-1;
+        const hx=dirH>0?A.x-BT/2:A.x+BT/2-rem;
+        ctx.fillRect(hx, B.y-BT/2, rem, BT);
+      }
+    }
+    // the patches: flat fills, integer rects, no stroke, no gradient, no antialias
+    ctx.fillStyle=PGRAY;
+    const ra=snapRect(A.x,A.y,S,S), rb=snapRect(B.x,B.y,S,S);
+    ctx.fillRect(ra[0],ra[1],S,S); ctx.fillRect(rb[0],rb[1],S,S);
+    cv._geo={ra,rb,S,A,B};
+
+    drawToggle();
+
+    // haptic: once when the bar finishes connecting the patches, once when the field becomes flat
+    if(!wasJoined && join.tgt===1 && join.cur>=1){ wasJoined=true; PhotonApp.haptic('reveal'); }
+    else if(wasJoined && join.cur<0.5) wasJoined=false;
+    if(!wasFlat && con.cur<0.05){ wasFlat=true; PhotonApp.haptic('reveal'); }
+    else if(wasFlat && con.cur>0.2) wasFlat=false;
+
+    // readout: what is physically on screen
+    const sA=surroundAt(A.x), sB=surroundAt(B.x);
+    const t='A'+PATCH+'/'+sA+'B'+PATCH+'/'+sB+'/'+(join.cur>0.5?1:0)+'/'+(con.cur<0.05?1:0);
+    if(t!==lastRead){
+      lastRead=t;
+      rA.innerHTML='<span class="cr">'+PATCH+'</span> on '+sA;
+      rB.innerHTML='<span class="cr">'+PATCH+'</span> on '+sB;
+      const d=sB-sA;
+      let v;
+      if(join.cur>0.5) v='joined: one strip, one gray';
+      else if(con.cur<0.05) v='flat surround: they look equal';
+      else if(Math.abs(d)<14) v='similar surrounds: they look alike';
+      else v= d<0 ? 'the dragged patch looks lighter' : 'the dragged patch looks darker';
+      verdict.textContent=v;
+    }
+    requestAnimationFrame(draw);
+  }
+
+  function drawToggle(){
+    const {x,y,w,h}=toggle, r=h/2;
+    ctx.fillStyle='rgba(12,11,9,0.92)';
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h);
+    ctx.fill();
+    ctx.strokeStyle='rgba(232,224,208,0.30)'; ctx.lineWidth=Math.max(1,DPR); ctx.stroke();
+    ctx.fillStyle='#e8e0d0';
+    ctx.font=Math.round(10.5*K*DPR)+'px "SF Mono",ui-monospace,Menlo,monospace';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    if('letterSpacing' in ctx) ctx.letterSpacing=(1.2*K*DPR)+'px';
+    ctx.fillText(join.tgt?'RELEASE':'JOIN THE PATCHES', x+w/2, y+h/2+DPR*0.5);
+    if('letterSpacing' in ctx) ctx.letterSpacing='0px';
+  }
+
+  // ---- input: pointer events (mouse and touch) ----
+  let mode=null, lastY=0, grab={dx:0,dy:0};
+  function pt(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*DPR, y:(e.clientY-r.top)*DPR}; }
+  function hitPatch(p){
+    const B=center(pos), pad=Math.round(8*DPR);
+    return Math.abs(p.x-B.x)<=S/2+pad && Math.abs(p.y-B.y)<=S/2+pad;
+  }
+  function hitToggle(p){            // hit area at least 44 x 44 CSS px, drawn size unchanged
+    const px=Math.max(0,(44*DPR-toggle.w)/2), py=Math.max(0,(44*DPR-toggle.h)/2);
+    return p.x>=toggle.x-px&&p.x<=toggle.x+toggle.w+px&&p.y>=toggle.y-py&&p.y<=toggle.y+toggle.h+py;
+  }
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault(); const p=pt(e);
+    try{ cv.setPointerCapture(e.pointerId); }catch(x){}
+    if(hitToggle(p)){ join.tgt=join.tgt?0:1; mode='toggle'; return; }
+    if(hitPatch(p)){ const B=center(pos); grab.dx=B.x-p.x; grab.dy=B.y-p.y; mode='patch'; document.body.style.cursor='grabbing'; }
+    else { mode='surround'; lastY=p.y; }
+  });
+  cv.addEventListener('pointermove',e=>{
+    const p=pt(e);
+    if(!mode){ document.body.style.cursor = hitToggle(p)?'pointer':(hitPatch(p)?'grab':'ns-resize'); return; }
+    e.preventDefault();
+    if(mode==='patch'){
+      const f={x:(p.x+grab.dx)/W, y:(p.y+grab.dy-fTop)/fH}; clampFrac(f); pos.tx=f.x; pos.ty=f.y;
+    } else if(mode==='surround'){
+      const dy=p.y-lastY; lastY=p.y;
+      con.tgt=clamp(con.tgt-dy/(fH*0.35),0,1);
+    }
+  });
+  function up(){ mode=null; document.body.style.cursor='ns-resize'; }
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  window.addEventListener('resize',resize);
+
+  // ---- guided walkthrough ----
+  function setState(o){
+    if('px' in o){ pos.tx=o.px; pos.ty=o.py; }
+    if('c' in o) con.tgt=o.c;
+    if('j' in o) join.tgt=o.j;
+  }
+  const WALK=[
+    {t:"Two patches on a field that runs from dark to light. The one on the dark side <b>looks lighter</b> than the one on the light side.", act(){setState({px:0.22,py:0.58,c:1,j:0});}},
+    {t:"Drag the patch across the field and it seems to change lightness. <b>Its value stays 128 the whole way.</b>", act(){setState({px:0.9,py:0.58,c:1,j:0});}},
+    {t:"Now join the two patches with a bar of the same gray. <b>It is one strip with one value.</b>", act(){setState({px:0.22,py:0.58,c:1,j:1});}},
+    {t:"Flatten the field to one gray and <b>the patches match.</b> The readout never changed.", act(){setState({px:0.22,py:0.58,c:0,j:0});}},
+    {t:"Your visual system judges a surface against what surrounds it. <b>The gray never changed. The lightness you saw did.</b>", act(){setState({px:0.22,py:0.58,c:1,j:0});}},
+  ];
+  PhotonChrome.init({here:'simultaneous-contrast', walk:WALK});
+
+  resize(); clampFrac(pos); pos.tx=pos.x; pos.ty=pos.y;
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

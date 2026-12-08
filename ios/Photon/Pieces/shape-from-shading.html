@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Shape from shading · Photon to Phenomenology</title>
+<link rel="stylesheet" href="chrome_app.css">
+<style>
+  :root{ --ink:#0c0b09; --cream:#e8e0d0; --dim:rgba(232,224,208,0.40); --faint:rgba(232,224,208,0.15); }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--ink);overflow:hidden}
+  body{
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--cream);
+    -webkit-font-smoothing:antialiased;touch-action:none;cursor:grab;
+  }
+  body.drag{cursor:grabbing}
+  canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none}
+  .chrome{position:fixed;pointer-events:none;user-select:none}
+  #chapter{top:var(--shell-top);left:var(--shell-side);font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--dim)}
+  #title{top:calc(var(--shell-top) + 18px);left:var(--shell-side);font-size:15px;letter-spacing:0.04em;color:var(--cream);font-weight:400}
+  #readout{
+    top:calc(var(--shell-top) - 2px);right:var(--shell-side);text-align:right;max-width:min(52ch,34vw);
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:11px;color:var(--dim);line-height:1.7;
+  }
+  #readout .lab{font-size:9.5px;text-transform:uppercase;letter-spacing:0.12em;color:var(--faint);margin-right:.6em}
+  #verdict{margin-top:8px;font-size:11px;letter-spacing:0.04em;color:var(--cream);line-height:1.5}
+  #fact{margin-top:4px;font-size:10px;letter-spacing:0.02em;color:var(--dim);line-height:1.5}
+  #thesis{
+    bottom:calc(var(--shell-bottom) + 62px);right:var(--shell-side);text-align:right;max-width:min(48ch,72vw);
+    font-size:14px;line-height:1.55;color:var(--cream);opacity:0;transition:opacity 1.6s ease;
+  }
+  #thesis .lead{color:var(--dim);font-size:12.5px;display:block;margin-bottom:.5em}
+  @media (max-width:680px){ #thesis{left:var(--shell-side);text-align:left;max-width:none} #readout{top:calc(var(--shell-top) + 46px);left:var(--shell-side);right:auto;max-width:none;text-align:left} }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A field of flat discs on gray, each shaded with a gradient. A light marker sits on the rim of the field."></canvas>
+
+<div class="chrome" id="chapter">Gallery · Shape from shading</div>
+<div class="chrome" id="title">Turn the light, flip the shape</div>
+<div class="chrome" id="readout">
+  <div><span class="lab">light</span><span id="rAng">·</span></div>
+  <div><span class="lab">gradient</span><span id="rLum">·</span></div>
+  <div id="verdict">drag anywhere to move the light</div>
+  <div id="fact">every disc is a flat gradient from L1 to L2</div>
+</div>
+<div class="chrome" id="thesis">
+  <span class="lead">Every disc is flat, and only the gradient turned. Light from above gives bumps, light from below gives dents.</span>
+  Your brain assumes a single light source above (slightly upper left, for many viewers) and reads shading through that assumption. Vision is not recording, it is construction.
+</div>
+
+<script src="chrome_app.js"></script>
+<script>
+(() => {
+  "use strict";
+  const cv=document.getElementById('c'); const ctx=cv.getContext('2d');
+  const rAng=document.getElementById('rAng'), rLum=document.getElementById('rLum'), verdict=document.getElementById('verdict');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const L1=242, L2=20, BG=128;                 // pixel values (0-255): lit end, dark end, gray plate
+  const C1='rgb('+L1+','+L1+','+L1+')', C2='rgb('+L2+','+L2+','+L2+')';
+
+  let W=0,H=0,DPR=1;
+  let cols=7, rows=4, cell=100, rad=40, plate={x:0,y:0,w:0,h:0}, cxF=0, cyF=0, discs=[], oddIdx=0;
+  const light={cur:0,tgt:0};                   // degrees from vertical, 0 = above, clockwise
+  let below=false;                             // light has crossed into the below zone, for the shell haptic
+
+  function build(){
+    const narrow=W<680;
+    cols=narrow?5:7; rows=narrow?3:4;
+    const pad=narrow?34:46, topR=pad, botR=pad, side=pad;   // app: the box already clears the text, so only the light marker needs room
+    const availW=W-2*side, availH=Math.max(160,H-topR-botR);
+    cell=Math.max(30,Math.min(availW/cols, availH/rows, narrow?1e9:160));
+    rad=cell*0.40;
+    plate.w=cell*cols; plate.h=cell*rows;
+    plate.x=(W-plate.w)/2; plate.y=topR+(availH-plate.h)/2;
+    cxF=plate.x+plate.w/2; cyF=plate.y+plate.h/2;
+    const old=discs.map(d=>d.tgt);
+    discs=[];
+    oddIdx=Math.floor(rows*0.4)*cols+Math.floor(cols*0.6);
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+      const k=j*cols+i; const t=(old.length===cols*rows)?old[k]:(k===oddIdx?Math.PI:0);
+      discs.push({x:plate.x+cell*(i+.5), y:plate.y+cell*(j+.5), cur:t, tgt:t});
+    }
+  }
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    {const B=PhotonApp.fit(cv,{reserveGuide:true}); W=B.w; H=B.h;}
+    cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    build();
+  }
+  const wrap=a=>((a+540)%360)-180;
+
+  function resetDiscs(){ discs.forEach((d,k)=>{ d.tgt=(k===oddIdx?Math.PI:0); if(reduce) d.cur=d.tgt; }); }
+  function flipDisc(d){ d.tgt = (Math.abs(d.tgt)<1)?Math.PI:0; if(reduce) d.cur=d.tgt; }
+  function setLight(a){ light.tgt=a; if(reduce) light.cur=a; }
+
+  let last=performance.now();
+  function draw(now){
+    const dt=Math.min((now-last)/1000,0.05); last=now;
+    const k=1-Math.exp(-dt*9);
+    light.cur += wrap(light.tgt-light.cur)*k;
+    light.cur = ((light.cur%360)+360)%360;
+    {                                           // reveal: the light crosses into the below zone and bumps flip to dents (once per crossing)
+      const cc=Math.cos(light.cur*Math.PI/180);
+      if(!below && cc<=-0.3){ below=true; PhotonApp.haptic('reveal'); }
+      else if(below && cc>-0.1) below=false;
+    }
+    discs.forEach(d=>{ d.cur += (d.tgt-d.cur)*k; });
+
+    ctx.fillStyle='#0c0b09'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgb('+BG+','+BG+','+BG+')'; ctx.fillRect(plate.x,plate.y,plate.w,plate.h);
+
+    const a=light.cur*Math.PI/180;
+    for(const d of discs){
+      const b=a+d.cur, dx=Math.sin(b)*rad, dy=-Math.cos(b)*rad;   // gradient axis: from L1 end toward L2 end
+      const g=ctx.createLinearGradient(d.x+dx,d.y+dy,d.x-dx,d.y-dy);
+      g.addColorStop(0,C1); g.addColorStop(1,C2);
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(d.x,d.y,rad,0,Math.PI*2); ctx.fill();
+    }
+
+    // light marker on the rim of the field
+    const m=Math.min(26,Math.max(18,cell*0.3)), hx=plate.w/2+m, hy=plate.h/2+m;
+    const ux=Math.sin(a), uy=-Math.cos(a);
+    const s=Math.min(hx/Math.max(Math.abs(ux),1e-6), hy/Math.max(Math.abs(uy),1e-6));
+    const mx=cxF+ux*s, my=cyF+uy*s;
+    ctx.strokeStyle='rgba(232,224,208,0.22)'; ctx.lineWidth=1; ctx.beginPath();
+    ctx.moveTo(mx-ux*12,my-uy*12); ctx.lineTo(mx-ux*34,my-uy*34); ctx.stroke();
+    ctx.strokeStyle='#e8e0d0'; ctx.fillStyle='#e8e0d0'; ctx.lineWidth=1.5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.arc(mx,my,5.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath();
+    for(let r=0;r<8;r++){ const q=r*Math.PI/4, c=Math.cos(q), n=Math.sin(q);
+      ctx.moveTo(mx+c*9,my+n*9); ctx.lineTo(mx+c*13,my+n*13); }
+    ctx.stroke();
+
+    // readout: what is physically on screen
+    const deg=light.tgt<=180?light.tgt:360-light.tgt;
+    const dsp=Math.round(deg);
+    const c=Math.cos(light.tgt*Math.PI/180);
+    rAng.textContent = dsp+'\u00B0 from vertical';
+    rLum.textContent = 'L1 '+L1+' \u2192 L2 '+L2;
+    let bumps=0,dents=0;
+    for(const d of discs){ const p=(Math.abs(d.tgt)<1)?1:-1; if(p*c>0) bumps++; else dents++; }
+    let v;
+    if(Math.abs(c)<0.3) v='side light: each disc can go either way';
+    else{
+      const parts=[];
+      if(bumps) parts.push(bumps+' '+(bumps===1?'reads':'read')+' as '+(bumps===1?'a bump':'bumps'));
+      if(dents) parts.push(bumps?dents+' as '+(dents===1?'a dent':'dents'):dents+' '+(dents===1?'reads':'read')+' as '+(dents===1?'a dent':'dents'));
+      v=(c>0?'light above: ':'light below: ')+parts.join(', ');
+    }
+    verdict.textContent=v;
+    requestAnimationFrame(draw);
+  }
+
+  // ---- pointer: drag anywhere to swing the light, tap a disc to flip it ----
+  let down=false, moved=false, sx=0, sy=0, pid=null;
+  function loc(e){ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }   // canvas-local point
+  function angleAt(x,y){ let t=Math.atan2(x-cxF, -(y-cyF))*180/Math.PI; return (t+360)%360; }
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault(); down=true; moved=false; sx=e.clientX; sy=e.clientY; pid=e.pointerId;
+    try{cv.setPointerCapture(pid);}catch(x){}
+    document.body.classList.add('drag');
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!down) return; e.preventDefault();
+    if(!moved && Math.hypot(e.clientX-sx,e.clientY-sy)>7) moved=true;
+    if(moved){ const p=loc(e); setLight(angleAt(p.x,p.y)); }
+  });
+  function up(e){
+    if(!down) return; down=false; document.body.classList.remove('drag');
+    if(!moved && e){
+      let best=null,bd=1e9;
+      const p=loc(e);
+      for(const d of discs){ const q=Math.hypot(p.x-d.x,p.y-d.y); if(q<bd){bd=q;best=d;} }
+      if(best && bd<=rad*1.15) flipDisc(best);
+    }
+  }
+  cv.addEventListener('pointerup',up);
+  cv.addEventListener('pointercancel',()=>up(null));
+  window.addEventListener('resize',resize);
+
+  // ---- guided walkthrough (per-instrument script) ----
+  const nearOdd=()=>discs[oddIdx-1<0?oddIdx+1:oddIdx-1];
+  const WALK=[
+    {t:"A field of <b>flat discs</b> on gray, each one a plain gradient. Lit from above, they read as bumps, and the odd one reads as a dent.", act(){resetDiscs();setLight(0);}},
+    {t:"Tap any disc and its gradient turns over. <b>Its shape turns with it</b>, though the disc is as flat as before.", act(){resetDiscs();setLight(0);setTimeout(()=>{ if(discs.length) flipDisc(nearOdd()); },700);}},
+    {t:"Now the light swings to the side. <b>The cue weakens</b>, and each disc can read as a bump or a dent.", act(){resetDiscs();setLight(90);}},
+    {t:"Light from below. <b>Every bump becomes a dent</b>, and the odd disc now stands out as a bump.", act(){resetDiscs();setLight(180);}},
+    {t:"The gradient values never changed: every disc is flat, L1 to L2. The brain assumes light from above, and <b>shape is what that assumption builds.</b>", act(){resetDiscs();setLight(0);}},
+  ];
+  PhotonChrome.init({here:'shape-from-shading', walk:WALK});
+
+  resize();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
