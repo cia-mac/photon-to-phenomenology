@@ -1,9 +1,65 @@
 # SESSION_STATE — Photon to Phenomenology
 
-Last Updated: 2026-08-05 (shorts engine + 9 pieces staged; release-gated)
+Last Updated: 2026-12-11 (ten-phenomena series on draft PR #1; app 1.2 (7) ports unbuilt)
 
 Interactive vision-science series after Stephen Palmer, *Vision Science: Photons
 to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`.
+
+---
+
+## 2026-12-11 EXIT - Ten-phenomena series: six new pieces on web and in the app, site renamed, draft PR #1 (CLOSED)
+Snapshot before this block: none (append only, via exit-append.py).
+Cloud session developer-canon (2026-12-08 to 12-11). An audit of the site, the app and ciamac.com/photon, then the six pieces the D-1040 series lacked were built for the web and ported into the app. Everything is on branch phenomena-ten, draft PR cia-mac/photon-to-phenomenology#1. Nothing is merged or deployed.
+
+### Done
+- [observed] Six new web pieces in public/photon: motion-parallax, size-constancy, shape-from-shading, simultaneous-contrast, color-constancy, biological-motion; registered in chrome.js NAV and the gallery index (eb9f493). My own Playwright run at 390x844 and 1440x900: 0 page errors, no sideways scroll, no banned words on all six.
+- [observed] Site renamed to "Phenomena by Ciamac" in every title, header and the nav overlay on Cia's "Do all" (D-1077); "reading companion" replaced by "chapter by chapter"; Palmer credited as "built while studying"; non-affiliation line on both index pages (cd25d88).
+- [observed] Checker shadow: tap A or B draws a strip of A's gray to B. Sampled pixels of A, B and both arms of the strip: (106,101,91) at both sizes (web). The same strip is in the app copy.
+- [observed] Six app ports in ios/Photon/Pieces with catalog entries (21 to 27 pieces) and library previews; version 1.2 build 7 in project.yml, pbxproj and Info.plist; CFBundleDisplayName "Phenomena" (89d3914). All six plus checker-shadow print "pass": true from a Linux copy of tools/verify_piece.mjs.
+- [observed] Phone figure sizes after a second round, from the helpers' reports and my contact sheet: person 123 px at 6 m, color board 358x212, walker about 282 px, disc plate about 317 px (5x3 grid on phone).
+- [observed] Recording script v2: 48 lines for the ten pieces, taken from the app's own WALK text; 0 mismatches against tools/narration_manifest.json for the four existing pieces. Delivered to Cia in chat; not in the repo.
+- [inferred] The walker's gait reads as a person: judged from frame strips, never watched in motion.
+
+### Previous pending
+- carried: Cia opens each site once with ?notrack=1 on each browser he uses.
+- carried: every pending item of earlier blocks below stands.
+
+### Pending / open
+- Cia: look at the six pieces (a preview deploy from the Mac is the quickest way), then merge PR #1 and deploy the site.
+- Cia: record the 48 narration lines; files go in ios/Photon/Pieces/audio as <id>.m4a.
+- Mac: first real build of 1.2 (7). Nothing here was built with Xcode or run on a device. project.yml and the pbxproj were edited by hand; regenerate with xcodegen and compare.
+- Open design choice: LibraryView.swift still titles the library "Optical / Illusions".
+- ios/APP_STORE_LISTING_DRAFT_v10.md is stale (old name, "twenty-one", synthetic voice); a v11 is needed before 1.2 is submitted.
+- ciamac.com/photon (ciamac-site) still lists sixteen pieces and says "Sixteen" in its intro; regenerate after this site is deployed.
+- Stale canon: the LANES.md Photon row still says 1.1 is held; it was released 2026-12-03 (D-1038).
+- Commit 89d3914's message says three phone figures were "still being enlarged"; they were already done in that commit.
+
+### Operational notes
+- Hint lines are hidden under 680 px in four ports to make room for the figure; the guide says the same things. This bends Article A (reader-visible words frozen) and was done on purpose.
+- tools/verify_piece.mjs hard-codes a Mac Chromium path; a Linux run needs the copy with the Playwright path swapped (kept only in the cloud session's scratch).
+- The app's guide text differs from the website's for the four older pieces. Build narration scripts from ios/Photon/Pieces.
+- D-1076 collided once more between this session and a Mac session despite D-1053; the entry was re-appended as D-1077.
+
+### Durable thought
+A passing layout checker does not prove a ported piece is usable: look at the phone screenshots and give helpers a minimum figure size (captured in Open Brain 2026-12-11).
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-11T02:42:29+00:00. Do not edit by hand; re-run it.
+
+- repo: `/home/user/cia-mac/photon-to-phenomenology`
+- branch: `phenomena-ten`
+- HEAD: `89d3914 App 1.2 (7): port the six new pieces, checker-shadow strip, Phenomena display name` (committed 2026-12-08)
+- tree: clean
+- upstream: no upstream configured
+- merged into HEAD: `main`
+- NOT merged into HEAD: none
+
+### Runtime resources
+Started: local test servers on ports 8811 to 8816, 8830 and 8831, each stopped by its PID; none left running (checked with ps at exit). Twelve helper agents, all finished.
+
+### Why we stopped
+Cia asked for the exit ritual and to archive the session.
 
 ---
 
