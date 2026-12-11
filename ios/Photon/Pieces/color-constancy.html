@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Color constancy · Photon to Phenomenology</title>
+<link rel="stylesheet" href="chrome_app.css">
+<style>
+  :root{ --ink:#0c0b09; --cream:#e8e0d0; --dim:rgba(232,224,208,0.40); --faint:rgba(232,224,208,0.15); }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--ink);overflow:hidden}
+  body{
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--cream);
+    -webkit-font-smoothing:antialiased;touch-action:none;cursor:ew-resize;
+  }
+  canvas{display:block;width:100%;height:100%;position:fixed;inset:0;touch-action:none}
+  .chrome{position:fixed;pointer-events:none;user-select:none}
+  #chapter{top:var(--shell-top);left:var(--shell-side);font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--dim)}
+  #title{top:calc(var(--shell-top) + 18px);left:var(--shell-side);font-size:15px;letter-spacing:0.04em;color:var(--cream);font-weight:400}
+  #readout{
+    top:calc(var(--shell-top) - 2px);right:var(--shell-side);text-align:right;
+    font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:11px;color:var(--dim);line-height:1.7;
+  }
+  #readout .lab{font-size:9.5px;text-transform:uppercase;letter-spacing:0.12em;color:var(--faint);margin-right:.6em}
+  #state{margin-top:8px;font-size:11px;letter-spacing:0.04em;color:var(--cream)}
+  #thesis{
+    bottom:calc(var(--shell-bottom) + 62px);right:var(--shell-side);text-align:right;max-width:min(48ch,72vw);
+    font-size:14px;line-height:1.55;color:var(--cream);opacity:0;transition:opacity 1.6s ease;
+  }
+  #thesis .lead{color:var(--dim);font-size:12.5px;display:block;margin-bottom:.5em}
+  @media (max-width:680px){
+    #thesis{left:var(--shell-side);text-align:left;max-width:none}
+    #readout{top:calc(var(--shell-top) + 46px);left:var(--shell-side);right:auto;text-align:left}
+    /* phone: three readout lines (the switch shows the fourth) and a tighter thesis, so the fit box is tall enough for the board */
+    html[data-piece] #state{display:none}
+    html[data-piece] #walk{padding:16px 20px 10px} html[data-piece] #walk .wk{margin-bottom:6px}
+    html[data-piece] #walk .wt{font-size:15.5px;line-height:1.4;min-height:0} html[data-piece] #walk .wb{margin-top:8px}
+    html[data-piece] #readout{margin-top:6px;line-height:1.4}
+    html[data-piece] #title{font-size:24px;margin-top:8px}
+    html[data-piece] #thesis{padding:12px 16px 13px;font-size:13px;line-height:1.38;border-radius:22px}
+    html[data-piece] #thesis .lead{font-size:12px;margin-bottom:.3em}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="chrome" id="chapter">Gallery · Color constancy</div>
+<div class="chrome" id="title">Same paint, different light</div>
+<div class="chrome" id="readout">
+  <div><span class="lab">marked, now</span><span id="rNow">·</span></div>
+  <div><span class="lab">marked, neutral</span><span id="rNeu">·</span></div>
+  <div><span class="lab">light</span><span id="rLight">·</span></div>
+  <div id="state">the whole board is lit</div>
+</div>
+<div class="chrome" id="thesis">
+  <span class="lead">The cutout and the marked patch are the same color on the screen. Light only that patch and it looks like a different paint.</span>
+  Your visual system estimates the light from the whole scene and discounts it, so a surface keeps roughly the same look. Vision is not recording, it is construction.
+</div>
+
+<script src="chrome_app.js"></script>
+<script>
+(() => {
+  "use strict";
+  const cv=document.getElementById('c'); const ctx=cv.getContext('2d');
+  const rNow=document.getElementById('rNow'), rNeu=document.getElementById('rNeu'),
+        rLight=document.getElementById('rLight'), stateEl=document.getElementById('state');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- color math: all multiplication happens in linear light ----
+  const toLin = c => { c/=255; return c<=0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055,2.4); };
+  const toSrgb = l => { l=Math.max(0,Math.min(1,l)); return Math.round(255*(l<=0.0031308 ? 12.92*l : 1.055*Math.pow(l,1/2.4)-0.055)); };
+  const hex2lin = h => { const n=parseInt(h.slice(1),16); return [toLin(n>>16),toLin((n>>8)&255),toLin(n&255)]; };
+
+  // blackbody chromaticity (Kim et al. cubic spline), then linear sRGB
+  function bbLin(T){
+    const t=T, x = t<4000
+      ? -0.2661239e9/(t*t*t)-0.2343589e6/(t*t)+0.8776956e3/t+0.179910
+      : -3.0258469e9/(t*t*t)+2.1070379e6/(t*t)+0.2226347e3/t+0.240390;
+    const y = t<2222 ? -1.1063814*x*x*x-1.34811020*x*x+2.18555832*x-0.20219683
+            : t<4000 ? -0.9549476*x*x*x-1.37418593*x*x+2.09137015*x-0.16748867
+            :           3.0817580*x*x*x-5.87338670*x*x+3.75112997*x-0.37001483;
+    const X=x/y, Y=1, Z=(1-x-y)/y;
+    return [3.2406*X-1.5372*Y-0.4986*Z, -0.9689*X+1.8758*Y+0.0415*Z, 0.0557*X-0.2040*Y+1.0570*Z];
+  }
+  const REF=bbLin(6500);
+  const T_WARM=2800, T_NEUT=6500, T_COOL=10000;
+  // s in 0..1: 0 tungsten, 0.5 neutral (6500 K), 1 skylight. Spaced evenly in mired (1e6/T), which tracks perceived steps.
+  function tempOf(s){
+    const m0=1e6/T_WARM, m1=1e6/T_NEUT, m2=1e6/T_COOL;
+    const m = s<0.5 ? m0+(m1-m0)*(s/0.5) : m1+(m2-m1)*((s-0.5)/0.5);
+    return 1e6/m;
+  }
+  function illum(s){            // linear RGB multiplier; exactly (1,1,1) at 6500 K, scaled so no channel exceeds 1
+    const b=bbLin(tempOf(s)); let r=b[0]/REF[0], g=b[1]/REF[1], bl=b[2]/REF[2];
+    const mx=Math.max(r,g,bl); return [r/mx,g/mx,bl/mx];
+  }
+  const ONE=[1,1,1];
+  const lit=(lin,m)=>[toSrgb(lin[0]*m[0]),toSrgb(lin[1]*m[1]),toSrgb(lin[2]*m[2])];
+  const css=c=>'rgb('+c[0]+','+c[1]+','+c[2]+')';
+  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+
+  // ---- the board: a Mondrian of paper patches (x,y,w,h in 0..1) ----
+  const PATCH=[
+    [0,0,.27,.34,'#c8392f'],[.27,0,.20,.34,'#e3b53a'],[.47,0,.30,.20,'#3f6fb0'],[.47,.20,.30,.14,'#ece6d8'],[.77,0,.23,.34,'#4d8f5a'],
+    [0,.34,.17,.34,'#7a4c8f'],[.17,.34,.30,.34,'#a9a8a4'],[.47,.34,.18,.34,'#d97a3a'],[.65,.34,.35,.17,'#2f3b52'],[.65,.51,.35,.17,'#9fc3d6'],
+    [0,.68,.34,.32,'#6b5a3e'],[.34,.68,.20,.32,'#d9a0a8'],[.54,.68,.20,.32,'#8a8f3a'],[.74,.68,.26,.32,'#3a8a8a']
+  ];
+  const MARK_I=6, MARKED=PATCH[MARK_I];   // the large neutral gray patch, second row
+  const LIN=PATCH.map(p=>hex2lin(p[4]));
+  const MORTAR=hex2lin('#6e6e6e'), PANEL=[128,128,128];
+
+  // ---- state ----
+  let W=0,H=0,DPR=1,L=null;
+  const S={cur:0.12,tgt:0.12};            // light position 0..1
+  const ISO={cur:0,tgt:0};                // 0 whole board lit, 1 only the marked patch lit
+  let lastT=0, lastTxt='', wasIso=false;          // wasIso: marked-only state, for the shell haptic
+
+  function layout(){
+    // app: W,H are the fit box, already clear of the header and the thesis, so the figure sizes to it
+    const narrow = W<760 || W/H<1.05, phone = W<=680;
+    const f='10px "SF Mono",ui-monospace,Menlo,monospace';
+    const segW=104, segH=28, segTot=segW*2;
+    let board,strip,panel,chipS,seg,cap,capLight;
+    if(!narrow){
+      const short=H<420, topMin=6, availH=H-topMin-(short?14:22), stripSpace=short?44:58;
+      const panelW=Math.max(200,Math.min(260,W*0.17));
+      let bh=Math.min(availH-stripSpace,620);
+      let bw=Math.min(bh*1.32, W-2*34-panelW-48);
+      bh=Math.min(bh,bw/1.32); bw=bh*1.32;
+      const gw=bw+48+panelW, x0=(W-gw)/2;
+      const y0=topMin+Math.max(0,(availH-bh-stripSpace)/2);
+      board={x:x0,y:y0,w:bw,h:bh};
+      strip={x:x0+bw*0.04,y:y0+bh+(short?18:24),w:bw*0.92,h:8};
+      const ps=Math.min(panelW,bh*0.6);
+      panel={x:x0+bw+48,y:y0,s:ps}; chipS=ps*0.54;
+      cap={x:panel.x,y:panel.y+ps+22,align:'left'};
+      capLight={x:panel.x,y:panel.y+ps+78};
+      seg={x:panel.x,y:panel.y+ps+90,w:segTot,h:segH,mid:panel.x+segW};
+    } else if(phone){
+      // phone: board (3:2) over the light strip; below it the cutout, with its caption and the switch in a column beside it
+      const topY=4, bw=Math.min(W-2*22, 620);
+      const ps=Math.min(110,Math.max(88,H*0.24));
+      const below=10+8+16+8+ps;                      // strip gap, strip, its labels, gap, cutout row
+      const bh=Math.max(60,Math.min(bw/1.5, H-topY-below));
+      const x0=(W-bw)/2;
+      board={x:x0,y:topY,w:bw,h:bh};
+      const sw=Math.min(bw*0.8,420);
+      strip={x:(W-sw)/2,y:topY+bh+10,w:sw,h:8};
+      const py=strip.y+32;
+      panel={x:x0,y:py,s:ps}; chipS=ps*0.56;
+      const cx=x0+ps+16;
+      cap={x:cx,y:py+16,align:'left'};
+      seg={x:cx,y:py+ps-segH,w:segTot,h:segH,mid:cx+segW};
+      capLight={x:cx,y:seg.y-8};
+    } else {
+      // stacked (iPad portrait): board, light strip, then cutout beside its caption, then the switch
+      const topY=6, bw=Math.min(W-2*22, 620);
+      const below=20+8+46+14+segH+8;                 // strip gap, strip, strip-to-panel, panel-to-switch, switch, floor
+      const room=H-topY-below;                       // shared by the board and the cutout panel
+      const ps=Math.max(72,Math.min(180,bw*0.36,room*0.34));
+      const bh=Math.max(60,Math.min(bw/(phone?1.5:1.4), room-ps));
+      const x0=(W-bw)/2;
+      board={x:x0,y:topY,w:bw,h:bh};
+      const sw=Math.min(bw*0.8,420);
+      strip={x:(W-sw)/2,y:topY+bh+20,w:sw,h:8};
+      const py=strip.y+46;
+      panel={x:x0,y:py,s:ps}; chipS=ps*0.56;
+      cap={x:x0+ps+16,y:py+ps/2-10,align:'left'};
+      const sy=py+ps+14;
+      seg={x:x0+bw-segTot,y:sy,w:segTot,h:segH,mid:x0+bw-segW};
+      capLight={x:x0,y:sy+segH/2+4};
+    }
+    L={board,strip,panel,chipS,seg,cap,capLight,narrow,phone,f,segW,segH,gap:Math.max(5,Math.min(9,board.w*0.012))};
+  }
+
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    {const B=PhotonApp.fit(cv,{reserveGuide:true}); W=B.w; H=B.h;}
+    cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    layout();
+  }
+
+  const MONO='"SF Mono",ui-monospace,Menlo,monospace', SANS='"Helvetica Neue",Helvetica,Arial,sans-serif';
+  function txt(s,x,y,font,color,align){ ctx.font=font; ctx.fillStyle=color; ctx.textAlign=align||'left'; ctx.textBaseline='alphabetic'; ctx.fillText(s,x,y); }
+
+  function draw(now){
+    const dt=Math.min(0.05,(now-lastT)/1000||0.016); lastT=now;
+    if(reduce){ S.cur=S.tgt; ISO.cur=ISO.tgt; }
+    else {
+      const k=1-Math.exp(-dt*9);
+      S.cur+=(S.tgt-S.cur)*k; ISO.cur+=(ISO.tgt-ISO.cur)*(1-Math.exp(-dt*6));
+      if(Math.abs(S.tgt-S.cur)<0.0004) S.cur=S.tgt;
+      if(Math.abs(ISO.tgt-ISO.cur)<0.002) ISO.cur=ISO.tgt;
+    }
+    { const iso=ISO.cur>=0.5; if(iso!==wasIso){ wasIso=iso; if(iso) PhotonApp.haptic('reveal'); } }   // the marked patch now reads as a different paint
+    const m=illum(S.cur);
+    const mBoard=mix(m,ONE,ISO.cur);        // other patches: light fades to neutral in isolate mode
+    const {board:B,gap}=L;
+
+    ctx.fillStyle='#0c0b09'; ctx.fillRect(0,0,W,H);
+
+    // board mat
+    ctx.fillStyle=css(lit(MORTAR,mBoard)); ctx.fillRect(B.x,B.y,B.w,B.h);
+    PATCH.forEach((p,i)=>{
+      const mm = i===MARK_I ? m : mBoard;
+      ctx.fillStyle=css(lit(LIN[i],mm));
+      const x=B.x+p[0]*B.w+gap/2, y=B.y+p[1]*B.h+gap/2, w=p[2]*B.w-gap, h=p[3]*B.h-gap;
+      ctx.fillRect(x,y,w,h);
+    });
+    // mark: a thin cream rule in the mortar around the patch
+    { const p=MARKED, x=B.x+p[0]*B.w+gap/2, y=B.y+p[1]*B.h+gap/2, w=p[2]*B.w-gap, h=p[3]*B.h-gap;
+      ctx.strokeStyle='rgba(232,224,208,0.95)'; ctx.lineWidth=1.5; ctx.strokeRect(x-gap*0.5,y-gap*0.5,w+gap,h+gap); }
+
+    // the cutout: exactly the marked patch's current color, on a neutral gray, with no scene around it
+    const now_=lit(LIN[MARK_I],m), neu=lit(LIN[MARK_I],ONE);
+    const P=L.panel;
+    ctx.fillStyle=css(PANEL); ctx.fillRect(P.x,P.y,P.s,P.s);
+    ctx.fillStyle=css(now_); const cs=L.chipS; ctx.fillRect(P.x+(P.s-cs)/2,P.y+(P.s-cs)/2,cs,cs);
+    const capFont='12px '+SANS;
+    txt('The marked patch, cut out',L.cap.x,L.cap.y,capFont,'rgba(232,224,208,0.85)');
+    txt('the same color, with no board around it',L.cap.x,L.cap.y+17,'11px '+SANS,'rgba(232,224,208,0.40)');
+
+    // the light, shown as the color a white card would take
+    const St=L.strip;
+    const g=ctx.createLinearGradient(St.x,0,St.x+St.w,0);
+    for(let i=0;i<=24;i++){ g.addColorStop(i/24,css(lit([1,1,1],illum(i/24)))); }
+    ctx.fillStyle=g; ctx.fillRect(St.x,St.y,St.w,St.h);
+    const mx=St.x+St.w*S.cur;
+    ctx.fillStyle='#0c0b09'; ctx.fillRect(mx-2.5,St.y-8,5,St.h+16);
+    ctx.fillStyle='#e8e0d0'; ctx.fillRect(mx-1,St.y-7,2,St.h+14);
+    const lf='9px '+MONO, lc='rgba(232,224,208,0.40)';
+    txt('TUNGSTEN',St.x,St.y+St.h+17,lf,lc,'left');
+    if(St.w>=240) txt('\u2190 DRAG THE LIGHT \u2192',St.x+St.w/2,St.y+St.h+17,lf,'rgba(232,224,208,0.55)','center');
+    txt('SKYLIGHT',St.x+St.w,St.y+St.h+17,lf,lc,'right');
+
+    // toggle: what the light falls on
+    const Sg=L.seg, h2=Sg.h/2;
+    txt('THE LIGHT FALLS ON',L.capLight.x,L.capLight.y,lf,lc,'left');
+    ctx.strokeStyle='rgba(232,224,208,0.35)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect(Sg.x+.5,Sg.y+.5,Sg.w-1,Sg.h-1,h2); ctx.stroke();
+    const a=ISO.cur;                         // 0 left segment active, 1 right
+    ctx.fillStyle='#e8e0d0'; ctx.beginPath();
+    ctx.roundRect(Sg.x+2+a*(Sg.w/2-2),Sg.y+2,Sg.w/2-2,Sg.h-4,h2-2); ctx.fill();
+    txt('whole board',Sg.x+Sg.w/4,Sg.y+h2+3.5,'10.5px '+MONO,a<0.5?'#0c0b09':'rgba(232,224,208,0.6)','center');
+    txt('marked only',Sg.x+3*Sg.w/4,Sg.y+h2+3.5,'10.5px '+MONO,a>=0.5?'#0c0b09':'rgba(232,224,208,0.6)','center');
+
+    // readout: what is physically on screen
+    const T=Math.round(tempOf(S.cur)/100)*100;
+    const near=Math.abs(S.cur-0.5)<0.012;
+    const out=[ now_.join(' '), neu.join(' '), 'about '+T+' K'+(near?', neutral':'') ,
+      ISO.tgt? 'only the marked patch is lit' : 'the whole board is lit' ].join('|');
+    if(out!==lastTxt){ lastTxt=out;
+      rNow.textContent=now_.join(' '); rNeu.textContent=neu.join(' ');
+      rLight.textContent='about '+T+' K'+(near?', neutral':'');
+      stateEl.textContent= ISO.tgt ? 'only the marked patch is lit' : 'the whole board is lit';
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---- input: drag horizontally to move the light; tap the switch to light only the marked patch ----
+  let dragging=false,lastX=0,pid=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+  function onSeg(p){ const s=L.seg; return p.x>=s.x-6&&p.x<=s.x+s.w+6&&p.y>=s.y-8&&p.y<=s.y+s.h+8; }
+  cv.addEventListener('pointerdown',e=>{
+    const p=pt(e);
+    if(onSeg(p)){ ISO.tgt = p.x<L.seg.mid ? 0 : 1; e.preventDefault(); return; }
+    dragging=true; lastX=e.clientX; pid=e.pointerId;
+    try{cv.setPointerCapture(pid);}catch(x){}
+    e.preventDefault();
+  });
+  cv.addEventListener('pointermove',e=>{
+    if(!dragging){ cv.style.cursor = onSeg(pt(e)) ? 'pointer' : ''; return; }
+    e.preventDefault();
+    const range=Math.max(300,Math.min(W*0.62,720));
+    S.tgt=Math.max(0,Math.min(1,S.tgt+(e.clientX-lastX)/range)); lastX=e.clientX;
+  });
+  const end=()=>{ dragging=false; };
+  cv.addEventListener('pointerup',end);
+  cv.addEventListener('pointercancel',end);
+  window.addEventListener('resize',resize);
+
+  // ---- guided walkthrough (per-instrument script) ----
+  const WALK=[
+    {t:"A board of paper patches under one neutral light. The outlined patch is copied onto the gray square, <b>the same color</b>, on its own.", act(){S.tgt=0.5;ISO.tgt=0;}},
+    {t:"Warm the light toward tungsten. The outlined patch still reads as <b>roughly the same gray paper</b>, but the cutout is plainly orange.", act(){S.tgt=0.06;ISO.tgt=0;}},
+    {t:"Cool the light toward skylight and the cutout turns bluish. Check the readout: <b>the screen's numbers for that patch changed a lot</b>.", act(){S.tgt=0.96;ISO.tgt=0;}},
+    {t:"Now light only the marked patch and leave the rest of the board neutral. <b>The same color looks like a different paint.</b>", act(){S.tgt=0.06;ISO.tgt=1;}},
+    {t:"Your visual system estimates the light from the whole scene and discounts it, which a camera's white balance copies roughly. <b>The effect is partial, and weaker on a screen than in a real room.</b>", act(){S.tgt=0.12;ISO.tgt=0;}},
+  ];
+  PhotonChrome.init({here:'color-constancy', walk:WALK});
+
+  resize();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

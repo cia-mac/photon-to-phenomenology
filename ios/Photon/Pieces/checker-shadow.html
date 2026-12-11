@@ -149,6 +149,17 @@
     // cylinder caster, bound to the shadow position (drag shadow = move caster)
     drawCaster(colX(shadow.x), rowY(0));
 
+    // joining strip: one flat fill in A's exact gray, from A's centre to B's centre.
+    // When B sends the same light, the strip vanishes into both squares.
+    bar.v += (bar.t - bar.v)*0.12;
+    if(bar.v>0.004){
+      const w=T*0.30, ax=colX(A[0])+T/2, ay=rowY(A[1])+T/2, bx2=colX(B[0])+T/2, by2=rowY(B[1])+T/2;
+      const hl=bx2-ax, vl=ay-by2, len=(hl+vl)*Math.min(bar.v/0.996,1);
+      ctx.fillStyle=greyOf(valueAt(A[0],A[1]));
+      const h=Math.min(len,hl); ctx.fillRect(ax, ay-w/2, h+(len>=hl?w/2:0), w);
+      if(len>hl){ const v=len-hl; ctx.fillRect(bx2-w/2, ay+w/2-v-w/2, w, v+w/2); }
+    }
+
     // A and B markers
     mark(A,'A'); mark(B,'B');
 
@@ -195,19 +206,27 @@
   }
 
   // ---- drag the shadow ----
-  let dragging=false, anchor=0;
+  const bar={v:0,t:0};   // joining strip, eased 0..1; tap A or B to toggle
+  let dragging=false, anchor=0, downX=0, downY=0, lastX=0, lastY=0;
+  function py(e){ return (e.touches?e.touches[0]:e).clientY; }
+  function onTile(t,cxp,cyp){ const r=cv.getBoundingClientRect(), x=cxp-r.left, y=cyp-r.top; return x>=colX(t[0])&&x<colX(t[0]+1)&&y>=rowY(t[1])&&y<rowY(t[1]+1); }
   function px(e){ return (e.touches?e.touches[0]:e).clientX; }
   function toCol(clientX){ return (clientX-bx)/T; }
   function onDown(e){
     e.preventDefault(); dragging=true; document.body.classList.add('dragging');
     anchor = shadow.tx - toCol(px(e));
+    downX=lastX=px(e); downY=lastY=py(e);
    
   }
   function onMove(e){
     if(!dragging) return; e.preventDefault();
+    lastX=px(e); lastY=py(e);
     shadow.tx = Math.max(-1.5, Math.min(COLS+1.5, toCol(px(e))+anchor));
   }
-  function onUp(){ dragging=false; document.body.classList.remove('dragging'); }
+  function onUp(){
+    if(dragging && Math.hypot(lastX-downX,lastY-downY)<6 && (onTile(A,downX,downY)||onTile(B,downX,downY))) bar.t = bar.t?0:1;
+    dragging=false; document.body.classList.remove('dragging');
+  }
 
   cv.addEventListener('mousedown',onDown);
   window.addEventListener('mousemove',onMove);
@@ -221,8 +240,8 @@
   const WALK=[
     {t:"Look at squares A and B.", act(){ shadow.tx=B[0]+0.5; }},
     {t:"<b>Which looks lighter?</b>", act(){ shadow.tx=B[0]+0.5; }},
-    {t:"Now the readout. It measures the light each square sends to your eye: the same for both.", act(){ shadow.tx=B[0]+0.5; }},
-    {t:"Drag the shadow off B. Watch the two squares, and the readout.", act(){ shadow.tx=COLS+2; }},
+    {t:"Now the readout. It measures the light each square sends to your eye: the same for both.", act(){ shadow.tx=B[0]+0.5; bar.t=1; }},
+    {t:"Drag the shadow off B. Watch the two squares, and the readout.", act(){ shadow.tx=COLS+2; bar.t=0; }},
     {t:"The illusion drops. With B in the shadow, the two squares sent your eye the same light. Your visual system discounted the shadow and reported the surface, not the light. <b>Vision is construction, not a recording.</b>", act(){ shadow.tx=COLS+2; }},
   ];
   PhotonChrome.init({here:'checker-shadow', walk:WALK});

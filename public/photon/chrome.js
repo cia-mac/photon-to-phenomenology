@@ -1,4 +1,4 @@
-/* Photon to Phenomenology - shared chrome: glass nav + guided intro engine.
+/* Phenomena by Ciamac - shared chrome: glass nav + guided intro engine.
    One copy for all instruments. Pages call PhotonChrome.init({here, walk, onEnd}). */
 (function(){
   "use strict";
@@ -13,6 +13,12 @@
     {g:'Gallery',n:'The café wall',h:'/photon/cafe-wall.html',slug:'cafe-wall'},
     {g:'Gallery',n:'The Ponzo illusion',h:'/photon/ponzo.html',slug:'ponzo'},
     {g:'Gallery',n:'The Müller-Lyer lines',h:'/photon/muller-lyer.html',slug:'muller-lyer'},
+    {g:'Gallery',n:'Motion parallax',h:'/photon/motion-parallax.html',slug:'motion-parallax'},
+    {g:'Gallery',n:'Size constancy',h:'/photon/size-constancy.html',slug:'size-constancy'},
+    {g:'Gallery',n:'Shape from shading',h:'/photon/shape-from-shading.html',slug:'shape-from-shading'},
+    {g:'Gallery',n:'Simultaneous contrast',h:'/photon/simultaneous-contrast.html',slug:'simultaneous-contrast'},
+    {g:'Gallery',n:'Color constancy',h:'/photon/color-constancy.html',slug:'color-constancy'},
+    {g:'Gallery',n:'Biological motion',h:'/photon/biological-motion.html',slug:'biological-motion'},
     {g:'Book',n:'The inverse problem',h:'/photon/book/inverse-problem.html',slug:'inverse-problem'},
     {g:'Book',n:'The checker-shadow',h:'/photon/book/checker-shadow.html',slug:'checker-shadow'},
     {g:'Book',n:'The aperture problem',h:'/photon/book/aperture-problem.html',slug:'aperture-problem'},
@@ -32,7 +38,7 @@
     '<div class="nav next"><a class="arrow" id="navnext">&#8250;</a><span class="alabel" id="navnextlbl"></span></div>'+
     '<div id="overlay" role="dialog" aria-modal="true" aria-label="All phenomena">'+
       '<button class="oclose" id="oclose">close &#10005;</button>'+
-      '<div class="ohead">Photon to Phenomenology</div>'+
+      '<div class="ohead">Phenomena by Ciamac</div>'+
       '<div class="cols">'+
         '<div class="col"><div class="gh">Gallery</div><div id="colGallery"></div></div>'+
         '<div class="col"><div class="gh">The Book</div><div id="colBook"></div></div>'+
