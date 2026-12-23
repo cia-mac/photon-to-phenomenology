@@ -1,9 +1,63 @@
 # SESSION_STATE — Photon to Phenomenology
 
-Last Updated: 2026-12-11 (ten-phenomena series on draft PR #1; app 1.2 (7) ports unbuilt)
+Last Updated: 2026-12-23 (Phenomena by Ciamac live on photon.ciamac.com; app 1.2 (7) unbuilt)
 
 Interactive vision-science series after Stephen Palmer, *Vision Science: Photons
 to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`.
+
+---
+
+## 2026-12-23 EXIT - photon.ciamac.com deployed: Phenomena by Ciamac with six new pieces (CLOSED)
+Snapshot before this block: none (append only, via exit-append.py).
+Cia merged PR #1 ("merge PR 1", 2026-12-11) and asked for the deploy ("deploy the Photon site", 2026-12-23). Main was deployed through the Vercel connector, first as a preview, then to production.
+
+### Done
+- [observed] PR cia-mac/photon-to-phenomenology#1 merged into main at 3700f32 (GitHub API: merged true).
+- [observed] Preview dpl_3y1AWXJEgR8WG9gdXgRJDPhR9Wwh of 270cfe7 served /photon/biological-motion with status 200 and the title "Biological motion · Phenomena by Ciamac".
+- [observed] Production dpl_Ed3o6rofEMyGpVH3AyUZjJN5yQrm of 270cfe7: state READY, aliases include photon.ciamac.com, aliasError null (Vercel get_deployment).
+- [observed] https://photon.ciamac.com/photon fetched through the Vercel connector after the deploy: status 200, title "Phenomena by Ciamac · a gallery of seeing", the six new pieces listed, "Chapter by chapter", and the non-affiliation line in the footer.
+- [inferred] The other pages are live as built: they ship in the same deployment, but only the index and one piece were fetched. This cloud session's network does not allow photon.ciamac.com, so no browser run was made against the live site.
+
+### Previous pending
+- done: the deploy itself (IN FLIGHT 2026-12-23 below).
+- done: Cia looks at the pieces, merges PR #1 and deploys the site (merge and deploy done; whether he has looked at them is his to say).
+- carried: Cia records the 48 narration lines (docs/series/PHENOMENA_APP_NARRATION_v2.md).
+- carried: first real build of app 1.2 (7) on the Mac; regenerate the project with xcodegen and compare.
+- carried: LibraryView.swift still titles the library "Optical / Illusions".
+- carried: ios/APP_STORE_LISTING_DRAFT_v10.md is stale; v11 needed before 1.2 is submitted.
+- carried: ciamac.com/photon (ciamac-site) still lists sixteen pieces and says "Sixteen"; it can be regenerated now that this site is live.
+- carried: the LANES.md Photon row still says 1.1 is held.
+- carried: Cia opens each site once with ?notrack=1 on each browser he uses.
+
+### Pending / open
+- Everything carried above.
+- Nobody has watched the six new pieces on the live site in a real browser yet; the walker's gait in particular.
+- Rollback target if anything is wrong: dpl_3wfuq8vkBNnaqu4tVEpwumjLFwWC (2d85d9b).
+
+### Operational notes
+- The Vercel connector can deploy this project from GitHub (create_deployment with gitSource github, org cia-mac, ref main); no CLI or Mac needed. Merging to main does not deploy by itself.
+- No ChatGPT review was run: a deploy can be rolled back, so it was treated as outward-facing but not irreversible.
+
+### Durable thought
+none, reason: the deploy route is lane-specific and recorded above.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-23T02:43:32+00:00. Do not edit by hand; re-run it.
+
+- repo: `/home/user/cia-mac/photon-to-phenomenology`
+- branch: `main`
+- HEAD: `270cfe7 SESSION_STATE: in-flight checkpoint before deploying main` (committed 2026-12-23)
+- tree: **1 uncommitted change(s)**
+- upstream: origin/main (ahead 0, behind 0)
+- merged into HEAD: `phenomena-ten`
+- NOT merged into HEAD: none
+
+### Runtime resources
+Started: none. Two Vercel deployments created (one preview, one production); both are Vercel-hosted, nothing runs in this session.
+
+### Why we stopped
+The deploy Cia asked for is done and verified.
 
 ---
 
