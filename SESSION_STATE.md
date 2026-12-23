@@ -7,6 +7,33 @@ to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`
 
 ---
 
+## IN FLIGHT 2026-12-23 - Deploying main (3700f32) to photon.ciamac.com
+
+Cia, in chat: "deploy the Photon site". Plan: a preview deployment of main at 3700f32 through the Vercel connector (project prj_iZyzSHZ3c1kl7xr7zbi18AZVYS3p), a check of the six new pieces and four existing ones on the preview, then a production deployment of the same commit. Production before this: dpl_3wfuq8vkBNnaqu4tVEpwumjLFwWC (2d85d9b, 2026-12-03), which is the rollback target. No ChatGPT review: a deploy can be rolled back, so it is outward-facing but not irreversible.
+
+### Done
+- [observed] Live production before the deploy is 2d85d9b (Vercel list_deployments, 2026-12-23).
+
+### Previous pending
+- carried: every pending item of the block below stands.
+
+### Pending / open
+- The deploy itself, then the exit block above this one.
+
+### Operational notes
+- none
+
+### Durable thought
+none, reason: checkpoint.
+
+### Repo state
+n/a (checkpoint; the exit block carries the stamp)
+
+### Why we stopped
+Not stopped: checkpoint before an outward-facing action (D-0226).
+
+---
+
 ## 2026-12-11 EXIT - Ten-phenomena series: six new pieces on web and in the app, site renamed, draft PR #1 (CLOSED)
 Snapshot before this block: none (append only, via exit-append.py).
 Cloud session developer-canon (2026-12-08 to 12-11). An audit of the site, the app and ciamac.com/photon, then the six pieces the D-1040 series lacked were built for the web and ported into the app. Everything is on branch phenomena-ten, draft PR cia-mac/photon-to-phenomenology#1. Nothing is merged or deployed.
