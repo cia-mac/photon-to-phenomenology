@@ -1,9 +1,66 @@
 # SESSION_STATE — Photon to Phenomenology
 
-Last Updated: 2026-12-23 (Phenomena by Ciamac live on photon.ciamac.com; app 1.2 (7) unbuilt)
+Last Updated: 2026-12-23 (gallery index redesigned and live; app 1.2 (7) unbuilt)
 
 Interactive vision-science series after Stephen Palmer, *Vision Science: Photons
 to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`.
+
+---
+
+## 2026-12-23 EXIT (2) - Gallery index redesigned and live on photon.ciamac.com (CLOSED)
+Snapshot before this block: none (append only, via exit-append.py).
+Cia asked for a more modern and attractive page, saw three screenshots, and said "deploy". The gallery index was rebuilt, merged as PR #2 and deployed to production through the Vercel connector.
+
+### Done
+- [observed] New public/photon/index.html: live hero figure, 22 picture cards in two groups; 27 thumbnails in public/photon/previews (908 KB). Local Playwright run at 1440x900 and 390x844: 0 page errors, 0 failed requests, no sideways scroll, 22 cards, 0 broken images, 0 dead links.
+- [observed] PR cia-mac/photon-to-phenomenology#2 merged into main at 11295b9 (GitHub API: merged true).
+- [observed] Production dpl_Crgw1jmhmVZjpJTnDz8TXY9pkkUz of 6dbef6b: READY, aliases include photon.ciamac.com, aliasError null.
+- [observed] https://photon.ciamac.com/photon fetched through the Vercel connector after the deploy: status 200, the new hero markup and all 22 cards present.
+- [inferred] The thumbnails load on the live site: they ship in the same deployment and loaded locally, but no live image was fetched.
+
+### Previous pending
+- done: the deploy (IN FLIGHT 2026-12-23 (2) below).
+- carried: Cia records the 48 narration lines (docs/series/PHENOMENA_APP_NARRATION_v2.md).
+- carried: first real build of app 1.2 (7) on the Mac; regenerate the project with xcodegen and compare.
+- carried: LibraryView.swift still titles the library "Optical / Illusions".
+- carried: ios/APP_STORE_LISTING_DRAFT_v10.md is stale; v11 needed before 1.2 is submitted.
+- carried: ciamac.com/photon (ciamac-site) still lists sixteen pieces and says "Sixteen".
+- carried: the LANES.md Photon row still says 1.1 is held.
+- carried: Cia opens each site once with ?notrack=1 on each browser he uses.
+- carried: nobody has watched the six new pieces on the live site in a real browser; the walker's gait in particular.
+
+### Pending / open
+- Everything carried above.
+- Nobody has seen the redesigned index on a real phone or desktop browser yet.
+- The chapter index (public/photon/book/index.html) keeps the old list design; it now looks different from the gallery index.
+- Rollback target for the redesign: dpl_Ed3o6rofEMyGpVH3AyUZjJN5yQrm (270cfe7).
+
+### Operational notes
+- exit-append.py now requires --base-hash (D-1119); bin/entry-check <lane> prints it, and each insert prints the next one.
+- The thumbnails are copies of ios/Photon/Assets.xcassets/preview-*.imageset/preview.png. If a piece's look changes, refresh both.
+
+### Durable thought
+none, reason: nothing here changes a future action beyond what the notes above record.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-23T21:33:21+00:00. Do not edit by hand; re-run it.
+
+- repo: `/home/user/cia-mac/photon-to-phenomenology`
+- branch: `main`
+- HEAD: `6dbef6b SESSION_STATE: in-flight checkpoint before deploying the index redesign` (committed 2026-12-23)
+- canon HEAD: `**UNKNOWN**`
+- tree: **1 uncommitted change(s)**
+- upstream: origin/main (ahead 0, behind 0)
+- merged into HEAD: `gallery-redesign`, `phenomena-ten`
+- NOT merged into HEAD: none
+- digest: sha256:27cb0c7e59ca2f96
+
+### Runtime resources
+Started: local test servers on ports 8840 and 8841, each stopped by its PID; none left running. One production Vercel deployment created.
+
+### Why we stopped
+The redesign Cia asked for is live and verified.
 
 ---
 
