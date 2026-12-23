@@ -7,6 +7,33 @@ to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`
 
 ---
 
+## IN FLIGHT 2026-12-23 (2) - Deploying the gallery index redesign to photon.ciamac.com
+
+Cia, in chat: "redesign the page make it more modern and attractive", then "deploy" after seeing three screenshots. PR #2 is merged into main. Plan: a production deployment of main through the Vercel connector, then a fetch of the live index. Rollback target: dpl_Ed3o6rofEMyGpVH3AyUZjJN5yQrm (270cfe7).
+
+### Done
+- [observed] PR cia-mac/photon-to-phenomenology#2 merged (GitHub API: merged true).
+
+### Previous pending
+- carried: every pending item of the block below stands.
+
+### Pending / open
+- The deploy, then the exit block above this one.
+
+### Operational notes
+- none
+
+### Durable thought
+none, reason: checkpoint.
+
+### Repo state
+n/a (checkpoint; the exit block carries the stamp)
+
+### Why we stopped
+Not stopped: checkpoint before an outward-facing action (D-0226).
+
+---
+
 ## 2026-12-23 EXIT - photon.ciamac.com deployed: Phenomena by Ciamac with six new pieces (CLOSED)
 Snapshot before this block: none (append only, via exit-append.py).
 Cia merged PR #1 ("merge PR 1", 2026-12-11) and asked for the deploy ("deploy the Photon site", 2026-12-23). Main was deployed through the Vercel connector, first as a preview, then to production.
