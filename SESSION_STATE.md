@@ -1,9 +1,58 @@
 # SESSION_STATE — Photon to Phenomenology
 
-Last Updated: 2026-12-24 (Reshape, D-1238: site and app frozen until a film exists)
+Last Updated: 2026-12-24 (PARKED, D-1243; resumes with a film, D-1238)
 
 Interactive vision-science series after Stephen Palmer, *Vision Science: Photons
 to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`.
+
+---
+
+## 2026-12-24 EXIT (2) - Phenomena parked (D-1243); wording rule: film or capture (D-1242) (CLOSED)
+Snapshot before this block: none (append only, via exit-append.py).
+Cia parked the project and closed the session. He also ruled on wording for camera work.
+
+### Done
+- [observed] D-1243 appended and pushed: Phenomena is parked; the 2026-12-31 test deadline of D-1238 is dropped; the D-1238 freeze stands for when it resumes.
+- [observed] D-1242 appended and pushed: for camera work say "film" or "capture", never the old verb or its forms.
+- [observed] docs/series/PHENOMENA_TABLETOP_FILMING_GUIDES_v2.md committed: the v1 guide with the new wording (0 uses of the old verb; "shot" as a noun for a take remains, 10 uses).
+
+### Previous pending
+- dropped: Cia films and cuts the shape-from-shading film by 2026-12-31: deadline removed by D-1243; it is the first work when the project resumes.
+- carried: PR #3 stays an unmerged draft.
+- carried: everything listed as carried in the block below, all frozen while parked.
+
+### Pending / open
+- Parked. To resume: "resume Phenomena". First work then: one of Cia's own films, using the v2 guide.
+- PR cia-mac/photon-to-phenomenology#3 (chapter page redesign) is open as a draft. The live chapter page has the old design.
+- D-1242 is not yet in CLAUDE.md General Rules: that edit is a canon change needing the ChatGPT review, which runs only on the Mac.
+- Older documents in docs/series (v1 guide, shot list, scripts, series plan) and this file's earlier blocks still use the old verb. They are not rewritten in place. Cia has not ruled on "shot" as a noun or on the file name PHENOMENA_SHOT_LIST_v1.md.
+- No Notion Session Log row was created for 2026-12-23 and 12-24: Cia was asked and did not say yes.
+
+### Operational notes
+- This cloud session cannot archive itself; Cia archives it from his own device.
+
+### Durable thought
+none, reason: one thought was already captured this session (the solo-build drift); the wording rule is recorded as D-1242.
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-24T18:57:42+00:00. Do not edit by hand; re-run it.
+
+- repo: `/home/user/cia-mac/photon-to-phenomenology`
+- branch: `main`
+- HEAD: `cfba91b Series documents: table-top filming guides v2 (wording per D-1242)` (committed 2026-12-24)
+- canon HEAD: `**UNKNOWN**`
+- tree: **1 uncommitted change(s)**
+- upstream: origin/main (ahead 1, behind 0)
+- merged into HEAD: `gallery-redesign`, `phenomena-ten`
+- NOT merged into HEAD: `chapter-redesign (+1)`
+- digest: sha256:9297b43cf29f5405
+
+### Runtime resources
+Started: none. None running (ps checked).
+
+### Why we stopped
+Cia parked the project and asked to exit.
 
 ---
 
