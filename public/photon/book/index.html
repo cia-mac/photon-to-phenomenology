@@ -2,57 +2,50 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Phenomena by Ciamac · chapter by chapter</title>
+<meta name="description" content="The Phenomena figures arranged by the thirteen chapters of Stephen Palmer's Vision Science, from the light striking the retina to the experience of seeing.">
 <style>
-  :root{ --ink:#0c0b09; --cream:#e8e0d0; --dim:rgba(232,224,208,0.42); --faint:rgba(232,224,208,0.14); }
+  :root{ --ink:#0c0b09; --ink2:#14120f; --cream:#e8e0d0; --dim:rgba(232,224,208,0.56); --faint:rgba(232,224,208,0.13); --line:rgba(232,224,208,0.09); }
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{background:var(--ink);color:var(--cream);min-height:100%}
-  body{
-    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;
-    line-height:1.5;
-    padding:clamp(36px,7vw,96px) clamp(28px,7vw,96px) 120px;
-    max-width:760px;
-  }
-  header{margin-bottom:clamp(40px,7vw,72px)}
-  .kicker{font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:var(--dim);margin-bottom:18px}
-  h1{font-size:clamp(26px,4.5vw,38px);font-weight:400;letter-spacing:0.01em;line-height:1.15}
-  h1 .after{display:block;color:var(--dim);font-size:0.62em;margin-top:.5em;letter-spacing:0.02em}
-  .lede{margin-top:28px;color:var(--dim);max-width:54ch;font-size:15px}
-  .lede em{color:var(--cream);font-style:normal}
+  html{background:var(--ink)}
+  body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;color:var(--cream);background:var(--ink);line-height:1.5}
+  .wrap{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+  a{color:inherit}
+  a:focus-visible{outline:2px solid var(--cream);outline-offset:4px;border-radius:4px}
+  header{padding:clamp(28px,4vw,44px) 0 clamp(36px,6vw,72px);border-bottom:1px solid var(--line)}
+  .back{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);text-decoration:none;padding:10px 0}
+  .back:hover{color:var(--cream)}
+  h1{font-size:clamp(44px,9.5vw,124px);font-weight:700;letter-spacing:-.05em;line-height:.9;margin:clamp(28px,5vw,64px) 0 0 -.04em}
+  .lede{max-width:56ch;margin-top:clamp(20px,3vw,34px);font-size:clamp(16px,1.5vw,19px)}
+  .lede em{font-style:normal;color:var(--dim)}
+  .stat{margin-top:22px;font:11px/1.6 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 
-  ol.toc{list-style:none;counter-reset:ch;border-top:1px solid var(--faint)}
-  ol.toc > li{
-    counter-increment:ch;
-    border-bottom:1px solid var(--faint);
-    padding:22px 0 22px 56px;
-    position:relative;
-  }
-  ol.toc > li::before{
-    content:counter(ch,decimal-leading-zero);
-    position:absolute;left:0;top:24px;
-    font-family:"SF Mono",ui-monospace,Menlo,monospace;
-    font-size:12px;color:var(--faint);letter-spacing:0.06em;
-  }
-  .chtitle{font-size:16px;letter-spacing:0.01em}
-  .pieces{margin-top:12px;display:flex;flex-direction:column;gap:2px}
-  a.piece{
-    display:inline-flex;align-items:baseline;gap:.7em;
-    color:var(--cream);text-decoration:none;
-    font-size:14.5px;padding:5px 0;width:fit-content;
-    transition:opacity .25s ease;
-  }
-  a.piece::before{content:"→";color:var(--dim);transition:transform .25s ease}
-  a.piece:hover{opacity:1}
-  a.piece:hover::before{transform:translateX(3px)}
-  .soon{color:var(--faint);font-size:13.5px;padding:5px 0;letter-spacing:0.02em}
-  .soon .tag{
-    font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:10px;
-    text-transform:uppercase;letter-spacing:0.12em;margin-left:.7em;opacity:.7;
-  }
-  footer{margin-top:64px;color:var(--faint);font-size:12px;letter-spacing:0.02em;line-height:1.7}
-  footer a{color:var(--dim);text-decoration:none}
+  ol.toc{list-style:none}
+  .ch{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,48px);padding:clamp(26px,4vw,52px) 0;border-bottom:1px solid var(--line);align-items:start}
+  .chhead{display:flex;gap:clamp(14px,2vw,28px);align-items:baseline}
+  .num{font-size:clamp(34px,5.4vw,72px);font-weight:700;letter-spacing:-.05em;line-height:.9;color:var(--cream);min-width:1.25em;font-variant-numeric:tabular-nums}
+  h2{font-size:clamp(19px,2.1vw,26px);font-weight:600;letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+  .chhead p{color:var(--dim);font-size:14.5px;margin-top:8px;max-width:40ch}
+  .pieces{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+  .mini{display:flex;flex-direction:column;text-decoration:none;border-radius:12px;background:var(--ink2);border:1px solid var(--line);overflow:hidden;transition:transform .28s cubic-bezier(.2,.7,.2,1),border-color .28s ease}
+  .mini:hover{transform:translateY(-3px);border-color:rgba(232,224,208,.32)}
+  .shot{display:block;aspect-ratio:3/2;background:var(--ink);overflow:hidden;border-bottom:1px solid var(--line)}
+  .shot img{display:block;width:100%;height:100%;object-fit:cover}
+  .mini .name{padding:11px 13px 13px;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+  .ch.empty{padding:clamp(16px,2.2vw,26px) 0;grid-template-columns:1fr}
+  .ch.empty .num{color:rgba(232,224,208,.22);font-size:clamp(26px,3.4vw,44px)}
+  .ch.empty h2{color:var(--dim);font-weight:400;font-size:clamp(16px,1.6vw,20px)}
+  .ch.empty p{font:10.5px/1.6 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;margin-top:4px;color:rgba(232,224,208,.32)}
+  .all{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:clamp(40px,6vw,80px);padding:clamp(24px,3.4vw,40px);border-radius:16px;border:1px solid var(--line);background:var(--ink2);text-decoration:none;transition:border-color .28s ease}
+  .all:hover{border-color:rgba(232,224,208,.32)}
+  .all b{display:block;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.02em}
+  .all span{color:var(--dim);font-size:15px}
+  .all i{font-style:normal;font-size:26px;color:var(--dim)}
+  footer{padding:clamp(40px,6vw,72px) 0 calc(56px + env(safe-area-inset-bottom));color:var(--dim);font-size:12.5px;line-height:1.7;max-width:74ch}
+  footer a{text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:760px){ .ch{grid-template-columns:1fr} .pieces{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (prefers-reduced-motion:reduce){ .mini{transition:none} }
 </style>
 <!-- PostHog (cookieless, 2026-12-03, same project as ciamac.com). Official loader; array.js loads async. -->
 <script>
@@ -71,48 +64,105 @@ posthog.init('phc_tz3RajiYRyEAhmpp9z6vLsq7a7REMXbrjcLR47Q7MxrF', {
 </head>
 <body>
 <header>
-  <div class="kicker">Chapter by chapter</div>
-  <h1>Phenomena by Ciamac
-    <span class="after">interactive figures, built while studying Stephen Palmer's <i>Vision Science</i></span>
-  </h1>
-  <p class="lede">Thirteen chapters, from the light striking the retina to the experience of seeing. Each figure lets you touch the phenomenon and measure your own visual system. The lesson under all of them is the same: <em>vision is not recording, it is construction.</em></p>
+  <div class="wrap">
+    <a class="back" href="/photon"><span aria-hidden="true">←</span> Phenomena by Ciamac</a>
+    <h1>Chapter by chapter</h1>
+    <p class="lede">The same figures, arranged by the thirteen chapters of Stephen Palmer's <i>Vision Science</i>, from the light striking the retina to the experience of seeing. <em>Vision is not recording, it is construction.</em></p>
+    <div class="stat">22 figures · 8 of 13 chapters so far</div>
+  </div>
 </header>
 
+<main class="wrap">
 <ol class="toc">
-  <li><span class="chtitle">An Introduction to Vision Science</span>
-    <div class="pieces"><a class="piece" href="/photon/book/inverse-problem">The inverse problem</a></div>
-  </li>
-  <li><span class="chtitle">Theoretical Approaches to Vision</span></li>
-  <li><span class="chtitle">Color Vision: A Microcosm of Vision Science</span>
-    <div class="pieces"><a class="piece" href="/photon/book/checker-shadow">The checker-shadow (lightness)</a></div>
-  </li>
-  <li><span class="chtitle">Processing Image Structure</span></li>
-  <li><span class="chtitle">Perceiving Surfaces Oriented in Depth</span></li>
-  <li><span class="chtitle">Organizing Objects and Scenes</span></li>
-  <li><span class="chtitle">Perceiving Object Properties and Parts</span></li>
-  <li><span class="chtitle">Representing Shape and Structure</span></li>
-  <li><span class="chtitle">Perceiving Function and Category</span></li>
-  <li><span class="chtitle">Perceiving Motion and Events</span>
+  <li class="ch">
+    <div class="chhead"><span class="num">01</span><div><h2>An Introduction to Vision Science</h2><p>The eye gets a flat image. The world it came from has to be worked out.</p></div></div>
     <div class="pieces">
-      <a class="piece" href="/photon/book/aperture-problem">The aperture problem</a>
-      <a class="piece" href="/photon/book/apparent-motion">Apparent motion</a>
+      <a class="mini" href="/photon/book/inverse-problem"><span class="shot"><img src="/photon/previews/inverse-problem.png" alt="" width="600" height="400" loading="eager" decoding="async"></span><span class="name">The inverse problem</span></a>
     </div>
   </li>
-  <li><span class="chtitle">Visual Selection: Eye Movements and Attention</span>
+  <li class="ch empty">
+    <div class="chhead"><span class="num">02</span><div><h2>Theoretical Approaches to Vision</h2><p>No figure yet.</p></div></div>
+  </li>
+  <li class="ch">
+    <div class="chhead"><span class="num">03</span><div><h2>Color Vision: A Microcosm of Vision Science</h2><p>Lightness and color are judgments about surfaces, not readings of light.</p></div></div>
     <div class="pieces">
-      <a class="piece" href="/photon/book/troxler-fading">Troxler fading</a>
-      <a class="piece" href="/photon/book/motion-induced-blindness">Motion-induced blindness</a>
-      <a class="piece" href="/photon/book/change-blindness">Change blindness</a>
+      <a class="mini" href="/photon/book/checker-shadow"><span class="shot"><img src="/photon/previews/checker-shadow.png" alt="" width="600" height="400" loading="eager" decoding="async"></span><span class="name">The checker shadow</span></a>
+      <a class="mini" href="/photon/simultaneous-contrast"><span class="shot"><img src="/photon/previews/simultaneous-contrast.png" alt="" width="600" height="400" loading="eager" decoding="async"></span><span class="name">Simultaneous contrast</span></a>
+      <a class="mini" href="/photon/color-constancy"><span class="shot"><img src="/photon/previews/color-constancy.png" alt="" width="600" height="400" loading="eager" decoding="async"></span><span class="name">Color constancy</span></a>
+      <a class="mini" href="/photon/cornsweet"><span class="shot"><img src="/photon/previews/cornsweet.png" alt="" width="600" height="400" loading="eager" decoding="async"></span><span class="name">The Cornsweet edge</span></a>
+      <a class="mini" href="/photon/afterimage"><span class="shot"><img src="/photon/previews/afterimage.png" alt="" width="600" height="400" loading="eager" decoding="async"></span><span class="name">The negative afterimage</span></a>
     </div>
   </li>
-  <li><span class="chtitle">Visual Memory and Imagery</span></li>
-  <li><span class="chtitle">Visual Awareness</span></li>
+  <li class="ch">
+    <div class="chhead"><span class="num">04</span><div><h2>Processing Image Structure</h2><p>Edges and contrast, and what the early stages do with them.</p></div></div>
+    <div class="pieces">
+      <a class="mini" href="/photon/scintillating-grid"><span class="shot"><img src="/photon/previews/scintillating-grid.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">The scintillating grid</span></a>
+      <a class="mini" href="/photon/cafe-wall"><span class="shot"><img src="/photon/previews/cafe-wall.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">The café wall</span></a>
+    </div>
+  </li>
+  <li class="ch">
+    <div class="chhead"><span class="num">05</span><div><h2>Perceiving Surfaces Oriented in Depth</h2><p>Depth from a flat image: motion, shading and the other cues.</p></div></div>
+    <div class="pieces">
+      <a class="mini" href="/photon/motion-parallax"><span class="shot"><img src="/photon/previews/motion-parallax.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Motion parallax</span></a>
+      <a class="mini" href="/photon/shape-from-shading"><span class="shot"><img src="/photon/previews/shape-from-shading.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Shape from shading</span></a>
+    </div>
+  </li>
+  <li class="ch">
+    <div class="chhead"><span class="num">06</span><div><h2>Organizing Objects and Scenes</h2><p>Grouping, figure and ground, and contours nobody drew.</p></div></div>
+    <div class="pieces">
+      <a class="mini" href="/photon/kanizsa"><span class="shot"><img src="/photon/previews/kanizsa.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Illusory contours</span></a>
+    </div>
+  </li>
+  <li class="ch">
+    <div class="chhead"><span class="num">07</span><div><h2>Perceiving Object Properties and Parts</h2><p>Size and shape hold steady while the image changes, until the context is rigged.</p></div></div>
+    <div class="pieces">
+      <a class="mini" href="/photon/size-constancy"><span class="shot"><img src="/photon/previews/size-constancy.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Size constancy</span></a>
+      <a class="mini" href="/photon/ponzo"><span class="shot"><img src="/photon/previews/ponzo.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">The Ponzo illusion</span></a>
+      <a class="mini" href="/photon/ebbinghaus"><span class="shot"><img src="/photon/previews/ebbinghaus.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">The Ebbinghaus circles</span></a>
+      <a class="mini" href="/photon/muller-lyer"><span class="shot"><img src="/photon/previews/muller-lyer.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">The Müller-Lyer lines</span></a>
+    </div>
+  </li>
+  <li class="ch empty">
+    <div class="chhead"><span class="num">08</span><div><h2>Representing Shape and Structure</h2><p>No figure yet.</p></div></div>
+  </li>
+  <li class="ch empty">
+    <div class="chhead"><span class="num">09</span><div><h2>Perceiving Function and Category</h2><p>No figure yet.</p></div></div>
+  </li>
+  <li class="ch">
+    <div class="chhead"><span class="num">10</span><div><h2>Perceiving Motion and Events</h2><p>Motion is computed, and the computation can be caught out.</p></div></div>
+    <div class="pieces">
+      <a class="mini" href="/photon/book/aperture-problem"><span class="shot"><img src="/photon/previews/aperture-problem.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">The aperture problem</span></a>
+      <a class="mini" href="/photon/book/apparent-motion"><span class="shot"><img src="/photon/previews/apparent-motion.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Apparent motion</span></a>
+      <a class="mini" href="/photon/motion-aftereffect"><span class="shot"><img src="/photon/previews/motion-aftereffect.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">The motion aftereffect</span></a>
+      <a class="mini" href="/photon/biological-motion"><span class="shot"><img src="/photon/previews/biological-motion.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Biological motion</span></a>
+    </div>
+  </li>
+  <li class="ch">
+    <div class="chhead"><span class="num">11</span><div><h2>Visual Selection: Eye Movements and Attention</h2><p>What you do not attend to can vanish while you look at it.</p></div></div>
+    <div class="pieces">
+      <a class="mini" href="/photon/book/troxler-fading"><span class="shot"><img src="/photon/previews/troxler-fading.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Troxler fading</span></a>
+      <a class="mini" href="/photon/book/motion-induced-blindness"><span class="shot"><img src="/photon/previews/motion-induced-blindness.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Motion-induced blindness</span></a>
+      <a class="mini" href="/photon/book/change-blindness"><span class="shot"><img src="/photon/previews/change-blindness.png" alt="" width="600" height="400" loading="lazy" decoding="async"></span><span class="name">Change blindness</span></a>
+    </div>
+  </li>
+  <li class="ch empty">
+    <div class="chhead"><span class="num">12</span><div><h2>Visual Memory and Imagery</h2><p>No figure yet.</p></div></div>
+  </li>
+  <li class="ch empty">
+    <div class="chhead"><span class="num">13</span><div><h2>Visual Awareness</h2><p>No figure yet.</p></div></div>
+  </li>
 </ol>
 
+<a class="all" href="/photon">
+  <div><b>The whole gallery</b><span>All 22 figures on one page, starting with the ten.</span></div>
+  <i aria-hidden="true">→</i>
+</a>
+
 <footer>
-  Single-file figures, no dependencies. Built while studying Stephen E. Palmer, <i>Vision Science: Photons to Phenomenology</i> (MIT Press, 1999). An independent project, not affiliated with or endorsed by the author or the publisher.<br>
+  Single-file figures, no dependencies. Built while studying Stephen E. Palmer, <i>Vision Science: Photons to Phenomenology</i> (MIT Press, 1999). An independent project, not affiliated with or endorsed by the author or the publisher. The placing of each figure in a chapter is this project's own reading of the book.<br>
   More work: <a href="https://ciamac.com">ciamac.com</a>
 </footer>
+</main>
 <script defer src="https://a.ciamac.com/t.js" data-site="photon.ciamac.com"></script>
 </body>
 </html>
