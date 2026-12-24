@@ -1,9 +1,69 @@
 # SESSION_STATE — Photon to Phenomenology
 
-Last Updated: 2026-12-23 (gallery index redesigned and live; app 1.2 (7) unbuilt)
+Last Updated: 2026-12-24 (Reshape, D-1238: site and app frozen until a film exists)
 
 Interactive vision-science series after Stephen Palmer, *Vision Science: Photons
 to Phenomenology* (MIT Press, 1999). Repo: `~/Developer/photon-to-phenomenology`.
+
+---
+
+## 2026-12-24 EXIT - Reshape: site and app frozen, the films are the work (CLOSED)
+Snapshot before this block: none (append only, via exit-append.py).
+Cloud session developer-canon, 2026-12-23 to 12-24. After the two deploys below, Cia asked whether this work creates value. The evidence said very little, he accepted a Reshape verdict (D-1238), and site and app work is frozen until a film exists.
+
+### Done
+- [observed] PostHog, 21 days to 2026-12-24, pageviews by host: photon.ciamac.com is not among the top ten hosts, whose tenth has 13 page views. ciamac.com has 76.
+- [observed] D-1238 appended and pushed: site, app, ciamac.com/photon and App Store listing work frozen; test is one table-top film by 2026-12-31.
+- [observed] docs/series/PHENOMENA_TABLETOP_SHOOT_GUIDES_v1.md committed on main (57a5e5c): props, setup, shots, script and checks for shape from shading and simultaneous contrast.
+- [observed] Chapter page redesign built on branch chapter-redesign (47add88), draft PR cia-mac/photon-to-phenomenology#3, open and unmerged (GitHub API). Local run at 1440x900 and 390x844: 0 errors, 22 cards, 0 broken images, 0 dead links. All 22 figures are placed in chapters; the placement of fifteen of them is Claude's reading of the book and Cia has not confirmed it.
+- [observed] Web research on YouTube and Instagram channels covering visual phenomena, delivered in chat with sources: large explainers, illusion makers, debunkers, short-form hosts, scientists. No channel was found explaining perception through the maker's own footage.
+- [inferred] The films are where the value is: from the analytics above, the research, and the fact that no film has been shot and no line recorded. Not tested.
+
+### Previous pending
+- carried: Cia records the 48 narration lines (frozen with the app, D-1238).
+- carried: first real build of app 1.2 (7) on the Mac (frozen, D-1238).
+- carried: LibraryView.swift still titles the library "Optical / Illusions" (frozen, D-1238).
+- carried: ios/APP_STORE_LISTING_DRAFT_v10.md is stale (frozen, D-1238).
+- carried: ciamac.com/photon (ciamac-site) still lists sixteen pieces (frozen, D-1238).
+- carried: the LANES.md Photon row still says 1.1 is held.
+- carried: Cia opens each site once with ?notrack=1 on each browser he uses.
+- carried: nobody has watched the six new pieces on the live site in a real browser.
+- carried: nobody has seen the redesigned index on a real phone or desktop browser. Cia said "much better" on 2026-12-24 without saying what he had looked at.
+- dropped: "the chapter index keeps the old list design": redesigned on PR #3, which stays an unmerged draft under D-1238.
+- carried: rollback target for the index redesign is dpl_Ed3o6rofEMyGpVH3AyUZjJN5yQrm.
+
+### Pending / open
+- Cia: shoot and cut the shape-from-shading film (guide in docs/series). Deadline in D-1238: 2026-12-31. No film by then means the project is parked on that evidence.
+- PR #3 stays a draft. Do not merge or deploy it before a film exists unless Cia says so.
+- Everything carried above, most of it frozen.
+
+### Operational notes
+- D-1238 binds the next session: only work that helps a film get shot, cut or posted. If Cia asks for site or app work first, remind him once, then do what he decides.
+- The live chapter page is still the old list design; the gallery links to it.
+- Drift reconciled: entry-check flagged the previous top block as stale because main gained 57a5e5c and branch chapter-redesign exists; both are recorded above.
+
+### Durable thought
+When a project's value depends on something only Cia can make, an AI helper drifts into building what it can do alone; check real usage first and stop offering solo build work until his step has happened (captured in Open Brain 2026-12-24).
+
+### Repo state
+
+Computed by `exit-stamp` at 2026-12-24T18:46:57+00:00. Do not edit by hand; re-run it.
+
+- repo: `/home/user/cia-mac/photon-to-phenomenology`
+- branch: `main`
+- HEAD: `57a5e5c Series documents: shooting guides for two table-top films` (committed 2026-12-24)
+- canon HEAD: `**UNKNOWN**`
+- tree: **1 uncommitted change(s)**
+- upstream: origin/main (ahead 0, behind 0)
+- merged into HEAD: `gallery-redesign`, `phenomena-ten`
+- NOT merged into HEAD: `chapter-redesign (+1)`
+- digest: sha256:486074b5ad017983
+
+### Runtime resources
+Started: one local test server on port 8850, stopped by its PID; none running (ps checked at exit). No deployments this stretch.
+
+### Why we stopped
+Cia asked for the exit ritual.
 
 ---
 
